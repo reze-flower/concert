@@ -67,7 +67,9 @@ GEOM = r"""
     scene: bd ? bd.getAttribute('data-scene') : null,
     washes: bd ? bd.querySelectorAll('.wash').length : 0,
     washOn: bd ? bd.querySelectorAll('.wash.on').length : 0,
-    bgLines: bd ? bd.querySelectorAll('svg,line,path,circle,ellipse').length : 0,
+    patOn: bd ? bd.querySelectorAll('.wash.on .pat').length : 0,
+    patShapes: bd ? bd.querySelectorAll('.pat *').length : 0,
+    strokes: bd ? Array.from(bd.querySelectorAll('.pat *')).filter(function (e) { var s = getComputedStyle(e).stroke; return s && s !== 'none' && s !== 'rgba(0, 0, 0, 0)'; }).length : 0,
     tlScrollable: tl ? tl.scrollWidth > tl.clientWidth + 1 : null,
     tlNodes: tl ? tl.children.length : 0,
     title: document.title,
@@ -167,23 +169,29 @@ async def main() -> None:
             problems.append("prev should be disabled on cover")
         if cover["navVisible"]:
             problems.append("nav should be hidden on cover")
-        if cover["scene"] != "proscenium" or cover["washes"] != 2 or cover["washOn"] != 1 or cover["bgLines"] != 0:
-            problems.append(f"cover scene wrong: {cover['scene']} washes={cover['washes']} on={cover['washOn']} lines={cover['bgLines']}")
+        if cover["scene"] != "proscenium" or cover["washes"] != 2 or cover["washOn"] != 1 or cover["patOn"] != 1 or cover["patShapes"] < 12 or cover["strokes"] != 0:
+            problems.append(f"cover scene wrong: {cover['scene']} washes={cover['washes']} on={cover['washOn']} patOn={cover['patOn']} shapes={cover['patShapes']} strokes={cover['strokes']}")
         scenes.add(cover["scene"])
         await shot("01-cover-mobile")
 
         # ---- walk all 15 positions ----
         cards = []
         for pos in range(1, 16):
+            prev_where = await evaluate("document.getElementById('where').textContent")
             await evaluate(f"document.getElementById('btn-next').click()")
-            await asyncio.sleep(1.15)
+            for _ in range(10):
+                await asyncio.sleep(0.55)
+                w = await evaluate("document.getElementById('where').textContent")
+                cls = await evaluate("document.getElementById('stage').className")
+                if w != prev_where and "leaving" not in cls and "entering" not in cls:
+                    break
             geom = await evaluate(GEOM)
             if geom["overflow"] or geom["offenders"]:
                 problems.append(f"pos {pos} overflow {geom['scrollWidth']}>{geom['vw']} {geom['offenders']}")
             if not geom["navInside"]:
                 problems.append(f"pos {pos} nav not inside viewport {geom['navBottom']}/{geom['viewportH']}")
-            if not geom["scene"] or geom["washOn"] != 1 or geom["bgLines"] != 0:
-                problems.append(f"pos {pos} scene missing: {geom['scene']} on={geom['washOn']} lines={geom['bgLines']}")
+            if not geom["scene"] or geom["washOn"] != 1 or geom["patOn"] != 1 or geom["patShapes"] < 8 or geom["strokes"] != 0:
+                problems.append(f"pos {pos} scene missing: {geom['scene']} on={geom['washOn']} patOn={geom['patOn']} shapes={geom['patShapes']} strokes={geom['strokes']}")
             scenes.add(geom["scene"])
             if pos == 7:
                 inter_text = await evaluate("document.querySelector('.inter').innerText")
