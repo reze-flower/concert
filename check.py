@@ -51,6 +51,7 @@ GEOM = r"""
   const tl = document.querySelector('.tl');
   const nav = document.getElementById('nav');
   const nvr = nav.getBoundingClientRect();
+  const bd = document.getElementById('backdrop');
   return {
     vw, scrollWidth: de.scrollWidth, scrollHeight: de.scrollHeight,
     overflow: de.scrollWidth > vw + 1, offenders,
@@ -61,6 +62,10 @@ GEOM = r"""
     prevDisabled: document.getElementById('btn-prev').disabled,
     navBottom: Math.round(nvr.bottom), viewportH: window.innerHeight,
     navInside: nvr.bottom <= window.innerHeight + 1 && nvr.top >= 0,
+    navVisible: getComputedStyle(nav).display !== 'none',
+    atCover: document.documentElement.classList.contains('at-cover'),
+    motif: bd ? bd.getAttribute('data-motif') : null,
+    motifShapes: bd ? bd.querySelectorAll('svg *').length : 0,
     tlScrollable: tl ? tl.scrollWidth > tl.clientWidth + 1 : null,
     tlNodes: tl ? tl.children.length : 0,
     title: document.title,
@@ -157,6 +162,10 @@ async def main() -> None:
             problems.append(f"cover overflow {cover['scrollWidth']}>{cover['vw']} {cover['offenders']}")
         if not cover["prevDisabled"]:
             problems.append("prev should be disabled on cover")
+        if cover["navVisible"]:
+            problems.append("nav should be hidden on cover")
+        if cover["motif"] != "proscenium" or cover["motifShapes"] < 10:
+            problems.append(f"cover motif wrong: {cover['motif']} shapes={cover['motifShapes']}")
         await shot("01-cover-mobile")
 
         # ---- walk all 15 positions ----
@@ -169,6 +178,8 @@ async def main() -> None:
                 problems.append(f"pos {pos} overflow {geom['scrollWidth']}>{geom['vw']} {geom['offenders']}")
             if not geom["navInside"]:
                 problems.append(f"pos {pos} nav not inside viewport {geom['navBottom']}/{geom['viewportH']}")
+            if not geom["motif"] or geom["motifShapes"] < 8:
+                problems.append(f"pos {pos} motif missing: {geom['motif']} shapes={geom['motifShapes']}")
             if pos == 7:
                 inter_text = await evaluate("document.querySelector('.inter').innerText")
                 report["intermission"] = {"geom": geom, "text": inter_text[:400]}
@@ -199,8 +210,11 @@ async def main() -> None:
             if len(c["tl"]) < 4:
                 problems.append(f"#{c['num']} timeline too short")
             labels = [d[0] for d in c["details"]]
-            if "结构地图" not in labels or "创作现场" not in labels or "此刻台上" not in labels or "给摇滚耳朵" not in labels or "细读" not in labels:
+            joined = " ".join(labels)
+            if "曲式" not in joined or "创作现场" not in joined or "此刻台上" not in joined or "听门道" not in joined or "细读" not in joined:
                 problems.append(f"#{c['num']} missing detail sections: {labels}")
+            if "摇滚" in joined:
+                problems.append(f"#{c['num']} still has rock section: {labels}")
             if (c["num"] in VOCAL) != (c["lyric"] is not None):
                 problems.append(f"#{c['num']} lyric presence wrong")
             if c["num"] in VOCAL and c["lyric"] and (not c["lyric"]["orig"] or not c["lyric"]["zh"]):
