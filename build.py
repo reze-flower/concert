@@ -59,10 +59,7 @@ body{
 /* ---------- atmosphere: velvet, candlelight, grain, frame ---------- */
 .velvet{
   position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    repeating-linear-gradient(118deg, rgba(255,236,200,.020) 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(62deg, rgba(0,0,0,.20) 0 2px, transparent 2px 12px),
-    linear-gradient(118deg, rgba(255,236,200,.055), transparent 36%, rgba(0,0,0,.30) 62%, rgba(255,236,200,.035) 100%);
+  background:linear-gradient(118deg, rgba(255,236,200,.05), transparent 34%, rgba(0,0,0,.34) 64%, rgba(255,236,200,.03) 100%);
 }
 .glow{
   position:fixed;inset:0;pointer-events:none;z-index:0;
@@ -81,16 +78,33 @@ html.dark body::after{opacity:.015}
 html.dark .glow{opacity:.22;animation:none}
 html.dark .velvet{opacity:.5}
 
-.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
 .backdrop::after{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(125% 88% at 50% 36%, transparent 28%, rgba(4,3,2,.74) 100%);
+  content:"";position:absolute;inset:0;z-index:3;
+  background:radial-gradient(125% 88% at 50% 36%, transparent 30%, rgba(4,3,2,.74) 100%);
 }
-.motif{position:absolute;inset:0;width:100%;height:100%;color:var(--gold);opacity:.46;transition:opacity .5s ease}
-.motif *{fill:none;stroke:currentColor;stroke-width:.7;vector-effect:non-scaling-stroke}
-.motif .f{fill:currentColor;stroke:none;opacity:.55}
-.motif .v{fill:var(--velvet);stroke:none;opacity:.62}
-html.dark .motif{opacity:.2}
+.wash{
+  --a:rgba(233,211,164,.24); --b:rgba(122,74,34,.26); --c:rgba(120,28,34,.30); --d:rgba(201,165,106,.12);
+  position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;
+  background:
+    radial-gradient(110% 58% at 50% -8%, var(--a), transparent 66%),
+    radial-gradient(70% 50% at 4% 10%, var(--b), transparent 70%),
+    radial-gradient(76% 56% at 100% 88%, var(--c), transparent 72%),
+    radial-gradient(95% 44% at 40% 114%, var(--d), transparent 74%);
+}
+.wash.on{opacity:1}
+.wash::before{
+  content:"";position:absolute;inset:-8%;
+  background-repeat:no-repeat;
+  background-image:
+    radial-gradient(circle 120px at 14% 24%, var(--a), transparent 68%),
+    radial-gradient(circle 84px at 86% 16%, var(--b), transparent 70%),
+    radial-gradient(circle 150px at 92% 62%, var(--c), transparent 72%),
+    radial-gradient(circle 72px at 10% 78%, var(--d), transparent 70%);
+  animation:drift 28s ease-in-out infinite alternate;
+}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(0,-2.4%,0) scale(1.07)}}
+html.dark .backdrop{filter:brightness(.4) saturate(.8)}
 
 .frame{position:fixed;inset:8px;z-index:2;pointer-events:none;border:1px solid var(--line2)}
 .frame::before{content:"";position:absolute;inset:5px;border:1px solid rgba(201,165,106,.07)}
@@ -103,7 +117,7 @@ html.at-cover .frame{border-color:var(--line)}
 .veil.on{animation:veil .84s ease both}
 @keyframes veil{0%{opacity:0}38%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){
-  .glow,.veil.on{animation:none}
+  .glow,.veil.on,.wash::before{animation:none}
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 a{color:var(--gold2)}
@@ -459,205 +473,32 @@ select option{background:#14100c;color:#f2ead9}
     return M.credits.map(function (c) { return "<b>" + esc(c[0]) + "</b>" + esc(c[1]); }).join(sep || " · ");
   }
 
-  /* ---------- backdrop motifs (inline SVG, drawn per screen) ---------- */
-  function ln(x1, y1, x2, y2) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>'; }
-  function cc(cx, cy, r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'; }
-  function pp(d) { return '<path d="' + d + '"/>'; }
-  function dd(cx, cy, r) { return '<circle class="f" cx="' + cx + '" cy="' + cy + '" r="' + r + '"/>'; }
-  function ee(cx, cy, rx, ry) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"/>'; }
-  function rays(cx, cy, n, r1, r2, a0) {
-    var s = "", i, a;
-    for (i = 0; i < n; i++) {
-      a = (a0 || 0) + i * 2 * Math.PI / n;
-      s += ln((cx + Math.cos(a) * r1).toFixed(1), (cy + Math.sin(a) * r1).toFixed(1), (cx + Math.cos(a) * r2).toFixed(1), (cy + Math.sin(a) * r2).toFixed(1));
-    }
-    return s;
-  }
-  function dust(n, seed) {
-    var s = "", i, x, y, r;
-    for (i = 0; i < n; i++) {
-      x = (Math.sin(i * 12.9898 + seed) * 43758.5453) % 1; if (x < 0) x += 1;
-      y = (Math.sin(i * 78.233 + seed * 1.7) * 12543.123) % 1; if (y < 0) y += 1;
-      r = 0.5 + ((i * 7) % 5) * 0.32;
-      s += dd((x * 400).toFixed(1), (y * 800).toFixed(1), r.toFixed(2));
-    }
-    return s;
-  }
-  function candle(cx, cy, len) {
-    var l = len || 70;
-    return ln(cx, cy, cx, cy + l) + pp("M" + (cx - 9) + " " + (cy + l) + " H" + (cx + 9)) +
-      pp("M" + cx + " " + (cy - 24) + " Q" + (cx + 8) + " " + (cy - 8) + " " + cx + " " + cy + " Q" + (cx - 8) + " " + (cy - 8) + " " + cx + " " + (cy - 24)) +
-      rays(cx, cy - 12, 10, 12, 26, 0.1);
-  }
-  function chandelier(cx, cy, k) {
-    var s = "", i;
-    for (i = -3; i <= 3; i++) {
-      s += ln(cx + i * 12 * k, cy, cx + i * 20 * k, cy + 56 * k);
-      s += dd((cx + i * 20 * k).toFixed(1), (cy + 60 * k).toFixed(1), (1.8 * k).toFixed(1));
-    }
-    s += cc(cx, cy + 8 * k, 7 * k) + cc(cx, cy + 8 * k, 2.2 * k) +
-      pp("M" + (cx - 70 * k) + " " + (cy + 56 * k) + " Q" + cx + " " + (cy + 92 * k) + " " + (cx + 70 * k) + " " + (cy + 56 * k));
-    return s;
-  }
-  function candelabra(cx, cy) {
-    var s = ln(cx, cy, cx, cy + 120) + pp("M" + (cx - 70) + " " + (cy + 120) + " H" + (cx + 70)), i;
-    for (i = -2; i <= 2; i++) {
-      s += pp("M" + cx + " " + (cy + 40) + " Q" + (cx + i * 40) + " " + (cy + 40) + " " + (cx + i * 40) + " " + (cy + 10));
-      s += candle(cx + i * 40, cy - 30, 40);
-    }
-    return s;
-  }
-  function swags(y, k) {
-    return pp("M0 " + y + " Q100 " + (y + 60 * k) + " 200 " + y + " Q300 " + (y + 60 * k) + " 400 " + y);
-  }
-  function svg(body) {
-    return '<svg class="motif" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + body + '</svg>';
-  }
-
-  var MOTIF = {
-    proscenium: function () {
-      return svg(
-        pp("M36 800 V250 Q36 96 200 96 Q364 96 364 250 V800") +
-        pp("M62 800 V262 Q62 132 200 132 Q338 132 338 262 V800") +
-        pp("M36 210 Q118 286 200 210 Q282 286 364 210") +
-        pp("M36 168 Q118 236 200 168 Q282 236 364 168") +
-        pp("M36 96 Q36 58 72 42 H328 Q364 58 364 96") +
-        pp("M62 262 Q84 420 70 800") + pp("M88 250 Q112 430 96 800") + pp("M116 232 Q136 440 124 800") +
-        pp("M338 262 Q316 420 330 800") + pp("M312 250 Q288 430 304 800") + pp("M284 232 Q264 440 276 800") +
-        chandelier(200, 150, 1) + dust(46, 3)
-      );
-    },
-    curtain: function () {
-      return svg(
-        '<path class="v" d="M0 0 H150 Q120 260 96 800 H0 Z"/>' +
-        '<path class="v" d="M400 0 H250 Q280 260 304 800 H400 Z"/>' +
-        pp("M150 0 Q120 260 96 800") + pp("M118 0 Q92 280 70 800") + pp("M84 0 Q62 300 44 800") +
-        pp("M250 0 Q280 260 304 800") + pp("M282 0 Q308 280 330 800") + pp("M316 0 Q338 300 356 800") +
-        rays(200, 170, 16, 10, 58, 0.2) + rays(200, 170, 16, 64, 78, 0.2) +
-        rays(140, 330, 12, 6, 34, 0.1) + rays(268, 300, 12, 6, 30, 0.3) + dust(40, 7)
-      );
-    },
-    balustrade: function () {
-      var s = pp("M0 560 H400") + pp("M0 592 H400") + pp("M0 800 V560"), i;
-      for (i = 0; i < 9; i++) {
-        var x = 22 + i * 44;
-        s += pp("M" + x + " 560 Q" + (x + 10) + " 576 " + x + " 592") + ln(x + 22, 560, x + 22, 592);
-      }
-      return svg(s + candle(200, 300) + rays(200, 288, 14, 34, 52, 0.1) + dust(30, 11));
-    },
-    lattice: function () {
-      return svg(
-        pp("M90 120 H310 V520 H90 Z") + pp("M110 140 H290 V500 H110 Z") +
-        pp("M200 120 V520") + pp("M90 320 H310") +
-        pp("M90 120 Q200 60 310 120") +
-        cc(200, 270, 58) + cc(200, 270, 40) + rays(200, 270, 12, 70, 96, 0.1) +
-        dust(34, 5)
-      );
-    },
-    strings: function () {
-      var s = "", i;
-      for (i = 0; i < 4; i++) s += ln(150 + i * 34, 0, 150 + i * 34, 800);
-      s += pp("M96 800 Q150 600 120 400 Q100 200 150 0") + pp("M304 800 Q250 600 280 400 Q300 200 250 0");
-      s += pp("M56 624 L344 540") + pp("M56 636 L344 552");
-      return svg(s + dust(26, 9));
-    },
-    forest: function () {
-      var s = cc(268, 150, 46) + cc(268, 150, 30) + rays(268, 150, 14, 58, 76, 0.1), i;
-      for (i = 0; i < 7; i++) {
-        var x = 20 + i * 60, t = 520 - (i % 3) * 44;
-        s += ln(x, 800, x, t) + pp("M" + (x - 26) + " " + (t + 62) + " L" + x + " " + t + " L" + (x + 26) + " " + (t + 62)) +
-          pp("M" + (x - 20) + " " + (t + 112) + " L" + x + " " + (t + 56) + " L" + (x + 20) + " " + (t + 112));
-      }
-      return svg(s + dust(36, 13));
-    },
-    hall: function () {
-      return svg(
-        swags(96, 1) + swags(150, 0.8) + swags(204, 0.6) +
-        chandelier(200, 120, 1.2) + chandelier(96, 250, 0.6) + chandelier(304, 250, 0.6) +
-        rays(200, 128, 20, 120, 150, 0.05) + dust(44, 17)
-      );
-    },
-    ballroom: function () {
-      var s = swags(84, 1) + swags(136, 0.8) + chandelier(200, 110, 1.3), i;
-      for (i = 0; i < 26; i++) {
-        var x = 20 + ((i * 53) % 360), y = 300 + ((i * 97) % 420);
-        s += dd(x, y, 1.2 + (i % 3) * 0.6) + pp("M" + x + " " + y + " l6 10 l-6 10 l-6 -10 z");
-      }
-      return svg(s + dust(40, 19));
-    },
-    lake: function () {
-      var s = "", i;
-      for (i = 1; i <= 7; i++) s += ee(200, 420 + i * 36, 60 + i * 34, 10 + i * 7);
-      s += cc(200, 190, 52) + cc(200, 190, 36) + rays(200, 190, 16, 64, 86, 0);
-      s += pp("M120 420 Q200 380 280 420");
-      return svg(s + dust(30, 23));
-    },
-    fan: function () {
-      var s = "", i, a;
-      for (i = 0; i <= 12; i++) {
-        a = Math.PI * (1.05 + i * 0.075);
-        s += ln(200, 700, (200 + Math.cos(a) * 330).toFixed(1), (700 + Math.sin(a) * 330).toFixed(1));
-      }
-      s += pp("M-130 700 A330 330 0 0 1 530 700") + pp("M-70 700 A270 270 0 0 1 470 700") + pp("M-10 700 A210 210 0 0 1 410 700");
-      return svg(s + dust(28, 29));
-    },
-    lace: function () {
-      var s = "", i, j;
-      for (j = 0; j < 9; j++) for (i = 0; i <= 8; i++) {
-        var x = i * 50 + (j % 2 ? 25 : 0), y = 80 + j * 86;
-        s += pp("M" + x + " " + y + " q25 -30 50 0");
-      }
-      return svg(s + pp("M200 700 L200 420") + rays(200, 420, 12, 40, 90, 0.2) + dust(24, 31));
-    },
-    tambourine: function () {
-      var s = cc(200, 400, 120) + cc(200, 400, 104) + cc(200, 400, 30), i;
-      for (i = 0; i < 12; i++) {
-        var a = i * Math.PI / 6;
-        s += cc((200 + Math.cos(a) * 112).toFixed(1), (400 + Math.sin(a) * 112).toFixed(1), 7);
-      }
-      return svg(s + rays(200, 400, 24, 132, 152, 0) + dust(30, 37));
-    },
-    laurel: function () {
-      var s = ln(200, 60, 200, 760), i;
-      for (i = 0; i < 9; i++) {
-        var y = 120 + i * 62;
-        s += pp("M200 " + y + " q-34 -26 -68 0 q34 26 68 0") + pp("M200 " + y + " q34 -26 68 0 q-34 26 -68 0");
-      }
-      return svg(s + rays(200, 90, 18, 20, 60, 0) + dust(30, 41));
-    },
-    jasmine: function () {
-      var s = "", pts = [[110, 160], [280, 240], [160, 360], [300, 470], [120, 560], [250, 680], [200, 90]];
-      pts.forEach(function (p) {
-        for (var k = 0; k < 5; k++) {
-          var a = k * 2 * Math.PI / 5 - Math.PI / 2;
-          s += pp("M" + p[0] + " " + p[1] + " q" + (Math.cos(a) * 16).toFixed(1) + " " + (Math.sin(a) * 16).toFixed(1) + " " + (Math.cos(a) * 30).toFixed(1) + " " + (Math.sin(a) * 30).toFixed(1));
-        }
-        s += cc(p[0], p[1], 4);
-      });
-      s += pp("M110 160 Q200 260 280 240") + pp("M160 360 Q230 420 300 470") + pp("M120 560 Q190 620 250 680");
-      return svg(s + dust(26, 43));
-    },
-    interval: function () {
-      return svg(
-        '<path class="v" d="M0 0 H400 V300 Q300 360 200 300 Q100 360 0 300 Z"/>' +
-        pp("M0 300 Q100 360 200 300 Q300 360 400 300") + pp("M0 250 Q100 310 200 250 Q300 310 400 250") +
-        candelabra(200, 560) + dust(30, 47)
-      );
-    },
-    stars: function () {
-      return svg(
-        pp("M60 800 L150 120 L250 120 L340 800") + pp("M120 800 L180 160 L220 160 L280 800") +
-        rays(200, 110, 24, 30, 90, 0) + cc(200, 110, 14) + dust(70, 53)
-      );
-    }
+  /* ---------- scene light: each screen gets its own colour wash (no line art) ---------- */
+  var SCENE = {
+    proscenium: ["rgba(233,211,164,.20)", "rgba(122,74,34,.22)", "rgba(120,28,34,.30)", "rgba(201,165,106,.10)"],
+    curtain:    ["rgba(240,200,120,.20)", "rgba(178,52,38,.26)", "rgba(122,74,34,.22)", "rgba(201,165,106,.10)"],
+    balustrade: ["rgba(233,211,164,.18)", "rgba(104,62,110,.24)", "rgba(122,74,34,.18)", "rgba(201,165,106,.08)"],
+    lattice:    ["rgba(240,190,170,.16)", "rgba(160,74,86,.24)", "rgba(110,50,60,.22)", "rgba(201,165,106,.08)"],
+    strings:    ["rgba(210,220,235,.15)", "rgba(64,88,120,.26)", "rgba(40,56,84,.28)", "rgba(150,170,200,.08)"],
+    forest:     ["rgba(180,220,180,.13)", "rgba(36,92,78,.28)", "rgba(24,60,54,.28)", "rgba(160,140,80,.08)"],
+    hall:       ["rgba(245,200,120,.19)", "rgba(170,96,36,.26)", "rgba(110,50,30,.24)", "rgba(220,150,70,.08)"],
+    ballroom:   ["rgba(233,211,164,.17)", "rgba(40,62,110,.28)", "rgba(26,36,70,.30)", "rgba(201,165,106,.08)"],
+    lake:       ["rgba(200,225,240,.17)", "rgba(50,84,120,.28)", "rgba(30,48,74,.30)", "rgba(160,190,220,.08)"],
+    fan:        ["rgba(240,180,120,.15)", "rgba(150,36,36,.30)", "rgba(120,60,24,.24)", "rgba(220,150,70,.08)"],
+    lace:       ["rgba(230,150,120,.13)", "rgba(140,28,40,.32)", "rgba(90,24,30,.28)", "rgba(190,100,70,.08)"],
+    tambourine: ["rgba(245,190,110,.17)", "rgba(170,80,30,.28)", "rgba(110,40,30,.26)", "rgba(230,150,70,.08)"],
+    laurel:     ["rgba(220,230,170,.16)", "rgba(90,120,56,.24)", "rgba(50,80,60,.24)", "rgba(201,180,106,.08)"],
+    jasmine:    ["rgba(240,235,215,.17)", "rgba(96,120,96,.22)", "rgba(60,84,70,.24)", "rgba(210,200,160,.08)"],
+    interval:   ["rgba(233,190,120,.21)", "rgba(122,74,34,.26)", "rgba(80,40,20,.26)", "rgba(201,165,106,.08)"],
+    stars:      ["rgba(233,211,164,.19)", "rgba(30,48,96,.32)", "rgba(60,40,90,.26)", "rgba(201,165,106,.08)"]
   };
-  var MOTIF_OF = { 1: "curtain", 2: "balustrade", 3: "lattice", 4: "strings", 5: "forest", 6: "hall", 7: "ballroom", 8: "lake", 9: "fan", 10: "lace", 11: "tambourine", 12: "laurel", 13: "jasmine" };
-  function motifKey() {
+  var SCENE_OF = { 1: "curtain", 2: "balustrade", 3: "lattice", 4: "strings", 5: "forest", 6: "hall", 7: "ballroom", 8: "lake", 9: "fan", 10: "lace", 11: "tambourine", 12: "laurel", 13: "jasmine" };
+  function sceneKey() {
     if (S.pos === COVER) return "proscenium";
     if (S.pos === INTER) return "interval";
     if (S.pos === FINALE) return "stars";
     var p = pieceAt(S.pos);
-    return p ? MOTIF_OF[p.num] : "proscenium";
+    return p ? SCENE_OF[p.num] : "proscenium";
   }
 
   var CREST = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
@@ -710,7 +551,7 @@ select option{background:#14100c;color:#f2ead9}
       '<p class="orig" lang="it">' + esc(p.lyric.orig) + '</p>' +
       '<p class="zh">' + esc(p.lyric.zh) + '</p>' +
       '<p class="note">' + esc(p.lyric.note) + '</p></div>', openAll) : "";
-    return '<article class="piece" data-num="' + p.num + '" data-motif="' + MOTIF_OF[p.num] + '">' +
+    return '<article class="piece" data-num="' + p.num + '" data-scene="' + SCENE_OF[p.num] + '">' +
       '<header class="piece-head">' +
         '<p class="kicker"><span>' + partLabel(p.part) + '</span><span class="sep"></span><span class="dur">' + esc(p.dur) + '</span></p>' +
         '<div class="numeral" aria-hidden="true">' + String(p.num).padStart(2, "0") + '</div>' +
@@ -828,10 +669,25 @@ select option{background:#14100c;color:#f2ead9}
     document.documentElement.classList.toggle("at-cover", S.pos === COVER);
   }
 
+  var washA = null, washB = null, washOn = false;
   function paintBackdrop() {
-    var key = motifKey();
-    backdrop.innerHTML = MOTIF[key]();
-    backdrop.setAttribute("data-motif", key);
+    var key = sceneKey();
+    var c = SCENE[key] || SCENE.proscenium;
+    if (!washA) {
+      washA = document.createElement("div"); washA.className = "wash";
+      washB = document.createElement("div"); washB.className = "wash";
+      backdrop.appendChild(washA); backdrop.appendChild(washB);
+    }
+    var cur = washOn ? washA : washB;
+    var nxt = washOn ? washB : washA;
+    nxt.style.setProperty("--a", c[0]);
+    nxt.style.setProperty("--b", c[1]);
+    nxt.style.setProperty("--c", c[2]);
+    nxt.style.setProperty("--d", c[3]);
+    nxt.classList.add("on");
+    cur.classList.remove("on");
+    washOn = !washOn;
+    backdrop.setAttribute("data-scene", key);
   }
 
   function stagger() {
