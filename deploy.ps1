@@ -66,13 +66,26 @@ $url = "https://$($owner.ToLower()).github.io/$repo/"
 Set-Content -LiteralPath (Join-Path $root 'deploy-url.txt') -Value $url -Encoding UTF8
 Write-Output "URL=$url"
 
-for ($i = 0; $i -lt 60; $i++) {
-  $status = (& $gh api "repos/$full/pages" --jq .status 2>$null | Out-String).Trim()
-  Write-Output "Pages status=$status"
-  if ($status -eq 'built') { break }
-  if ($status -eq 'errored') { Write-Output 'ERROR: Pages build errored'; exit 1 }
+# 注意：repos/{repo}/pages 的 status 是「上一次完成的构建」的状态，
+# 刚推送后可能还停在旧的 errored；所以这里轮询 builds/latest（本次构建）。
+$ok = $false
+for ($i = 0; $i -lt 80; $i++) {
+  $raw = (& $gh api "repos/$full/pages/builds/latest" 2>$null | Out-String)
+  $status = ''
+  $msg = ''
+  $commit = ''
+  try {
+    $b = $raw | ConvertFrom-Json
+    $status = "$($b.status)"
+    $msg = "$($b.error.message)"
+    $commit = "$($b.commit)"
+  } catch { }
+  Write-Output "Pages build[$i] status=$status commit=$commit error=$msg"
+  if ($status -eq 'built') { $ok = $true; break }
+  if ($status -eq 'errored' -and $msg) { Write-Output 'ERROR: Pages build errored'; exit 1 }
   Start-Sleep -Seconds 5
 }
+if (-not $ok) { Write-Output 'WARN: Pages build did not report built within the wait window' }
 
 try {
   $r = Invoke-WebRequest -UseBasicParsing -Uri $url -TimeoutSec 30
