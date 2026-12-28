@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0907">
+<title>现场伴听 · 维也纳皇家交响乐团 2027 新年音乐会</title>
+<style>
+:root{
+  --bg:#0b0907; --bg2:#14100c; --card:#17130e;
+  --ink:#f2ead9; --soft:#d6ccb8; --muted:#9c907d; --faint:#6f6657;
+  --gold:#c9a56a; --gold2:#e9d3a4; --ember:#7a4a22;
+  --line:rgba(201,165,106,.24); --line2:rgba(201,165,106,.12);
+  --panel:rgba(255,255,255,.028);
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular","JetBrains Mono",Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.16,.8,.2,1);
+}
+html.dark{
+  --bg:#040404; --bg2:#070605; --card:#0a0908;
+  --ink:#b7ae9d; --soft:#8d8577; --muted:#686156; --faint:#4d483f;
+  --gold:#8a7245; --gold2:#9c8658; --ember:#3a2412;
+  --line:rgba(138,114,69,.26); --line2:rgba(138,114,69,.12);
+  --panel:rgba(255,255,255,.018);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;color:var(--ink);font-family:var(--sans);line-height:1.7;
+  background:linear-gradient(180deg,var(--bg),var(--bg2));
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  min-height:100vh;
+}
+.glow{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(62% 42% at 84% -8%, rgba(201,165,106,.17), transparent 62%),
+    radial-gradient(52% 36% at 4% 14%, rgba(122,74,34,.15), transparent 60%);
+  animation:flicker 9s ease-in-out infinite alternate;
+}
+@keyframes flicker{0%{opacity:.8}45%{opacity:1}100%{opacity:.88}}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.04;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.dark body::after{opacity:.015}
+html.dark .glow{opacity:.22;animation:none}
+@media (prefers-reduced-motion: reduce){
+  .glow{animation:none}
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+a{color:var(--gold2)}
+button{font:inherit}
+
+.bar{
+  position:sticky;top:0;z-index:70;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 18px;
+  background:rgba(11,9,7,.84);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line2);
+}
+html.dark .bar{background:rgba(4,4,4,.9)}
+.brand{font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;color:var(--gold);white-space:nowrap}
+.where{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+.bar-btns{display:flex;gap:6px;flex:none}
+.bar-btns button{
+  font-size:.7rem;letter-spacing:.04em;padding:5px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--line2);background:transparent;color:var(--muted);
+  transition:color .2s ease,background .2s ease,border-color .2s ease;
+}
+.bar-btns button:hover{color:var(--ink);border-color:var(--line)}
+.bar-btns button[aria-pressed="true"]{color:#17110a;background:var(--gold);border-color:var(--gold)}
+.bar-btns button:focus-visible,.nav button:focus-visible,.btn:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.rail{position:sticky;top:41px;z-index:69;height:2px;background:rgba(255,255,255,.05)}
+.rail span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ember),var(--gold2));transition:width .5s var(--ease)}
+.sweep{
+  position:fixed;top:43px;left:0;right:0;height:1px;z-index:71;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--gold2),transparent);transform:scaleX(0);
+}
+.sweep.on{animation:sweep .8s ease both}
+@keyframes sweep{0%{transform:scaleX(0);opacity:0}30%{opacity:.95}100%{transform:scaleX(1);opacity:0}}
+
+main{position:relative;z-index:2;max-width:660px;margin:0 auto;padding:28px 20px 140px}
+.stage{transition:opacity .36s ease,transform .36s var(--ease),filter .36s ease}
+.stage.leaving{opacity:0;transform:translateY(-18px);filter:blur(3px)}
+.stage.entering>*{animation:rise .62s var(--ease) both;animation-delay:calc(var(--d,0)*65ms + 70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+.kicker{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;color:var(--gold)}
+.kicker .sep{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.kicker .dur{letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.numeral{
+  font-family:var(--serif);font-weight:700;line-height:.86;letter-spacing:.02em;
+  font-size:clamp(3.6rem,17vw,6.4rem);color:transparent;
+  -webkit-text-stroke:1px var(--gold);margin:0 0 10px;
+}
+.title{margin:0 0 8px;font-family:var(--serif);font-weight:700;letter-spacing:.02em;line-height:1.32;font-size:clamp(1.85rem,7.2vw,2.9rem);color:#fbf5e7}
+html.dark .title{color:var(--ink)}
+.title:focus{outline:none}
+.who{margin:0 0 18px;font-size:.8rem;letter-spacing:.04em;color:var(--gold);line-height:1.7}
+.primer{
+  margin:0 0 20px;padding:11px 14px;border-radius:12px;font-size:.88rem;line-height:1.8;
+  color:var(--soft);background:var(--panel);border:1px solid var(--line2);
+}
+.primer span{
+  display:inline-block;margin-right:8px;vertical-align:1px;font-family:var(--mono);font-size:.64rem;
+  letter-spacing:.14em;color:#17110a;background:var(--gold);border-radius:4px;padding:1px 6px;
+}
+.now{
+  position:relative;margin:0 0 20px;padding:18px 18px 18px 22px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(135deg,rgba(201,165,106,.13),rgba(201,165,106,.03));
+  border:1px solid var(--line);
+}
+.now::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:linear-gradient(180deg,var(--gold2),transparent);border-radius:0 3px 3px 0}
+.now h2{margin:0 0 8px;font-family:var(--mono);font-size:.66rem;font-weight:600;letter-spacing:.22em;color:var(--gold)}
+.now p{margin:0;font-family:var(--serif);font-size:1.16rem;line-height:1.85;color:#fbf5e7}
+html.dark .now p{color:var(--ink)}
+.points{list-style:none;margin:0 0 22px;padding:0}
+.points li{position:relative;padding:0 0 12px 22px;font-size:.95rem;line-height:1.85;color:var(--soft)}
+.points li:last-child{padding-bottom:0}
+.points li::before{content:"";position:absolute;left:4px;top:.72em;width:6px;height:6px;background:var(--gold);transform:rotate(45deg)}
+.points b{display:block;font-weight:600;color:var(--gold2);font-size:.9rem;letter-spacing:.02em;margin-bottom:1px}
+.quote{
+  margin:0 0 26px;padding:20px 4px;text-align:center;
+  border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);
+}
+.quote::before{content:"✦";display:block;margin-bottom:10px;color:var(--gold);font-size:.8rem;letter-spacing:.3em}
+.quote p{margin:0;font-family:var(--serif);font-size:1.1rem;line-height:1.95;color:var(--gold2);letter-spacing:.03em}
+
+.more{border-top:1px solid var(--line2)}
+.more:last-of-type{border-bottom:1px solid var(--line2)}
+.more>summary{
+  list-style:none;cursor:pointer;padding:16px 2px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;color:var(--gold);
+  -webkit-user-select:none;user-select:none;
+}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{
+  content:"";flex:none;width:8px;height:8px;border-right:1px solid var(--gold);border-bottom:1px solid var(--gold);
+  transform:rotate(45deg);transition:transform .28s var(--ease);opacity:.85;
+}
+.more[open]>summary::after{transform:rotate(-135deg)}
+.more-body{padding:0 2px 22px}
+.more-body p{margin:0 0 10px;font-size:.93rem;line-height:1.9;color:var(--soft)}
+.more-body p:last-child{margin-bottom:0}
+.tl{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
+.tl::-webkit-scrollbar{height:3px}
+.tl::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.tl-node{
+  flex:0 0 66%;max-width:250px;scroll-snap-align:start;padding:13px 14px 15px;border-radius:14px;
+  border:1px solid var(--line2);background:var(--panel);
+}
+.tl-node.hot{border-color:var(--line);background:linear-gradient(180deg,rgba(201,165,106,.10),rgba(201,165,106,.02))}
+.tl-node::before{content:"◆";display:block;margin-bottom:7px;font-size:.55rem;color:var(--gold);opacity:.55}
+.tl-node.hot::before{opacity:1}
+.tl-node h3{margin:0 0 5px;font-family:var(--serif);font-size:1.02rem;color:var(--gold2);letter-spacing:.02em}
+.tl-node p{margin:0;font-size:.83rem;line-height:1.75;color:var(--soft)}
+.lyric{padding:14px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line2)}
+.lyric .orig{margin:0 0 8px;font-family:var(--serif);font-style:italic;font-size:1rem;line-height:1.8;color:var(--gold2)}
+.lyric .zh{margin:0 0 10px;font-family:var(--serif);font-size:1rem;line-height:1.85;color:#fbf5e7}
+html.dark .lyric .zh{color:var(--ink)}
+.lyric .note{margin:0;font-size:.84rem;line-height:1.8;color:var(--muted)}
+.search{
+  display:inline-block;margin-top:22px;font-size:.8rem;color:var(--gold2);text-decoration:none;
+  border-bottom:1px dashed rgba(201,165,106,.45);padding-bottom:2px;
+}
+.search:hover{color:#fff;border-bottom-style:solid}
+
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:10px;
+  padding:14px 18px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(11,9,7,0),rgba(11,9,7,.94) 46%);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+html.dark .nav{background:linear-gradient(180deg,rgba(4,4,4,0),rgba(4,4,4,.96) 46%)}
+.nav button{
+  min-height:54px;border-radius:15px;cursor:pointer;letter-spacing:.08em;font-size:.95rem;
+  transition:transform .16s ease,background .2s ease,border-color .2s ease,opacity .2s ease;
+}
+.nav button:active{transform:scale(.985)}
+.nav .ghost{flex:1;background:rgba(255,255,255,.03);color:var(--soft);border:1px solid var(--line)}
+.nav .ghost:hover{border-color:var(--gold);color:var(--ink)}
+.nav .primary{flex:1.7;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#17110a;border:1px solid var(--gold2);font-weight:600}
+.nav .primary small{display:block;margin-top:2px;font-size:.7rem;font-weight:500;letter-spacing:.02em;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav button[disabled]{opacity:.35;cursor:default}
+
+/* cover */
+.cover{padding:14px 0 6px}
+.eyebrow{margin:0 0 18px;font-family:var(--mono);font-size:.68rem;letter-spacing:.26em;color:var(--gold)}
+.cover h1{margin:0 0 16px;font-family:var(--serif);font-weight:800;line-height:1.22;letter-spacing:.01em;font-size:clamp(2.1rem,8.4vw,3.3rem);color:#fbf5e7}
+html.dark .cover h1{color:var(--ink)}
+.cover h1 em{font-style:normal;color:var(--gold2)}
+.meta-line{margin:0 0 22px;font-family:var(--mono);font-size:.76rem;letter-spacing:.12em;color:var(--muted)}
+.lede{margin:0 0 24px;font-size:1.02rem;line-height:1.95;color:var(--soft)}
+.credits{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px}
+.credits span{font-size:.78rem;color:var(--soft);border:1px solid var(--line2);background:var(--panel);border-radius:9px;padding:6px 11px}
+.credits b{color:var(--gold);font-weight:600;margin-right:5px}
+.how{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+.how li{display:flex;gap:12px;padding:14px 15px;border-radius:14px;border:1px solid var(--line2);background:var(--panel)}
+.how .n{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.78rem;font-weight:700;color:#17110a;background:var(--gold)}
+.how p{margin:0;font-size:.9rem;line-height:1.8;color:var(--soft)}
+.how b{color:var(--gold2);font-weight:600}
+.btn{
+  display:block;width:100%;min-height:56px;border-radius:16px;cursor:pointer;letter-spacing:.1em;font-size:1rem;
+  transition:transform .16s ease,opacity .2s ease,border-color .2s ease;
+}
+.btn.primary{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#17110a;border:1px solid var(--gold2);font-weight:600}
+.btn.ghost{margin-top:10px;background:rgba(255,255,255,.03);color:var(--soft);border:1px solid var(--line);min-height:48px;font-size:.9rem}
+.btn:active{transform:scale(.99)}
+.fine{margin:22px 0 0;font-size:.76rem;line-height:1.9;color:var(--faint)}
+
+/* intermission */
+.clock{
+  margin:6px 0 16px;padding:24px 18px;border-radius:18px;text-align:center;
+  background:linear-gradient(135deg,rgba(201,165,106,.11),rgba(201,165,106,.02));border:1px solid var(--line);
+}
+.clock .time{font-family:var(--mono);font-size:clamp(2.6rem,13vw,4.2rem);letter-spacing:.06em;color:var(--gold2);line-height:1.1}
+.clock .state{margin-top:8px;font-size:.82rem;color:var(--muted);letter-spacing:.06em}
+.clock.done .time{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.clock-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.clock-actions button,.presets button{
+  flex:1 1 auto;min-height:44px;padding:0 12px;border-radius:12px;cursor:pointer;font-size:.86rem;letter-spacing:.04em;
+  background:rgba(255,255,255,.03);color:var(--soft);border:1px solid var(--line2);
+}
+.clock-actions button:hover,.presets button:hover{border-color:var(--gold);color:var(--ink)}
+.clock-actions .go{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#17110a;border-color:var(--gold2);font-weight:600}
+.presets{display:flex;gap:8px;margin:0 0 24px}
+.sub{margin:26px 0 12px;font-family:var(--mono);font-size:.7rem;letter-spacing:.22em;color:var(--gold)}
+.preview{list-style:none;margin:0;padding:0}
+.preview li{display:flex;gap:12px;align-items:baseline;padding:11px 2px;border-bottom:1px solid var(--line2)}
+.preview .n{font-family:var(--mono);font-size:.74rem;color:var(--gold);flex:none;width:26px}
+.preview .t{font-family:var(--serif);font-size:1rem;color:var(--ink)}
+.preview .d{margin-left:auto;font-size:.74rem;color:var(--muted);white-space:nowrap}
+
+/* finale */
+.field{margin:0 0 22px}
+.field>label,.field>.label{display:block;margin-bottom:8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;color:var(--gold)}
+select,textarea,input[type=text]{
+  width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.03);
+  color:var(--ink);font-family:var(--sans);font-size:.95rem;line-height:1.7;
+}
+textarea{resize:vertical;min-height:84px}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px}
+select option{background:#14100c;color:#f2ead9}
+.encore-add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.encore-add button{min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer;font-size:.86rem;background:rgba(255,255,255,.03);color:var(--soft);border:1px solid var(--line2)}
+.encore-add button:hover{border-color:var(--gold);color:var(--ink)}
+.enc{list-style:none;margin:12px 0 0;padding:0}
+.enc li{display:flex;gap:10px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line2);font-size:.88rem}
+.enc li b{font-family:var(--serif);color:var(--gold2);font-weight:600}
+.enc li span{color:var(--soft);flex:1}
+.enc li button{flex:none;background:transparent;border:0;color:var(--faint);cursor:pointer;font-size:.8rem;padding:2px 6px}
+.enc li button:hover{color:var(--gold)}
+.gen{display:grid;gap:10px;margin:26px 0 0}
+.out{margin-top:20px}
+.out img{display:block;width:100%;border-radius:14px;border:1px solid var(--line)}
+.out .row{display:flex;gap:10px;margin-top:10px}
+.out .row a,.out .row button{flex:1;text-align:center;min-height:44px;line-height:44px;border-radius:12px;font-size:.86rem;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--gold2)}
+.out pre{margin:12px 0 0;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line2);white-space:pre-wrap;word-break:break-word;font-family:var(--sans);font-size:.85rem;line-height:1.85;color:var(--soft)}
+.out .tip{margin:10px 0 0;font-size:.8rem;color:var(--muted)}
+
+/* drawer */
+.drawer{position:fixed;inset:0;z-index:90;display:none;background:rgba(6,5,4,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);overflow-y:auto;padding:20px 18px 40px}
+.drawer.open{display:block}
+.drawer-inner{max-width:660px;margin:0 auto}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.drawer-head h2{margin:0;font-family:var(--mono);font-size:.72rem;letter-spacing:.24em;color:var(--gold);font-weight:600}
+.drawer-head button{background:transparent;border:1px solid var(--line2);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:.74rem;cursor:pointer}
+.drawer-head button:hover{color:var(--ink);border-color:var(--line)}
+.dlist{list-style:none;margin:0;padding:0}
+.dlist li button{
+  width:100%;display:flex;gap:12px;align-items:baseline;text-align:left;cursor:pointer;
+  padding:13px 4px;border:0;border-bottom:1px solid var(--line2);background:transparent;color:var(--ink);
+}
+.dlist li button:hover{background:rgba(201,165,106,.06)}
+.dlist .n{font-family:var(--mono);font-size:.74rem;color:var(--gold);flex:none;width:28px}
+.dlist .t{font-family:var(--serif);font-size:1.02rem;line-height:1.5}
+.dlist .m{margin-left:auto;flex:none;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.dlist .cur .t{color:var(--gold2)}
+.dlist .done .m{color:var(--gold)}
+.drawer-foot{margin-top:20px;display:flex;gap:10px}
+.drawer-foot button{flex:1;min-height:44px;border-radius:12px;cursor:pointer;font-size:.84rem;background:rgba(255,255,255,.03);color:var(--soft);border:1px solid var(--line2)}
+.drawer-foot button:hover{border-color:var(--gold);color:var(--ink)}
+.dlist .grp{padding:16px 4px 6px;font-family:var(--mono);font-size:.66rem;letter-spacing:.22em;color:var(--faint);border-bottom:0}
+
+@media (max-width:420px){
+  .encore-add{grid-template-columns:1fr}
+  .bar{padding:10px 14px}
+  .brand{letter-spacing:.16em}
+  main{padding:24px 16px 132px}
+  .where{display:none}
+}
+@media (min-width:760px){
+  main{padding:40px 24px 150px}
+  .tl-node{flex-basis:230px}
+}
+@media print{
+  .bar,.rail,.nav,.drawer,.glow,body::after,.sweep{display:none!important}
+  body{background:#fff;color:#111}
+  .title,.cover h1,.now p,.quote p,.lyric .zh{color:#111!important}
+  .more[open] .more-body,.more-body{color:#222}
+}
+</style>
+</head>
+<body>
+<div class="glow" aria-hidden="true"></div>
+<div class="sweep" id="sweep" aria-hidden="true"></div>
+
+<header class="bar">
+  <span class="brand">现场伴听 · LIVE</span>
+  <span class="where" id="where">开场</span>
+  <div class="bar-btns">
+    <button type="button" id="btn-dark" aria-pressed="false" title="暗场里更护眼">超暗</button>
+    <button type="button" id="btn-deep" aria-pressed="false" title="展开全部长文">细读</button>
+    <button type="button" id="btn-menu">节目单</button>
+  </div>
+</header>
+<div class="rail" aria-hidden="true"><span id="rail-fill"></span></div>
+
+<main>
+  <div class="stage" id="stage" aria-live="polite"></div>
+</main>
+
+<nav class="nav" id="nav">
+  <button type="button" class="ghost" id="btn-prev">上一首</button>
+  <button type="button" class="primary" id="btn-next">下一首</button>
+</nav>
+
+<aside class="drawer" id="drawer" aria-label="节目单">
+  <div class="drawer-inner">
+    <div class="drawer-head">
+      <h2>节目单 · 13 首</h2>
+      <button type="button" id="drawer-close">关闭</button>
+    </div>
+    <ul class="dlist" id="dlist"></ul>
+    <div class="drawer-foot">
+      <button type="button" id="drawer-reset">清空进度</button>
+    </div>
+  </div>
+</aside>
+
+<script id="data" type="application/json">{"meta":{"title":"现场伴听 · 维也纳皇家交响乐团 2027 新年音乐会","date":"2026.12.29","city":"深圳","ensemble":"维也纳皇家交响乐团","event":"2027 新年音乐会","credits":[["指挥","达里乌斯·米库尔斯基"],["女高音","安娜·森达·皮门特尔"],["首席小提琴","卢卡什·亚努什凯维奇"]]},"pieces":[{"num":1,"part":1,"fam":1,"title":"《春节序曲》","who":"李焕之 · 《春节组曲》第一乐章 · 1955","dur":"约 5–6 分钟","now":"别只跟着锣鼓热闹——留意它在「闹」和「唱」之间来回切换的呼吸。","points":[["铜管与锣鼓的引子","开场那一记齐奏像鞭炮炸开，随后打击乐把秧歌的脚步踩出来。"],["弦乐接过主题","主题是陕北秧歌调，弦乐和木管接过去之后，气氛从「闹」变成「唱」。"],["中段的慢板","中间会突然静下来，旋律变得舒展、歌唱性——这是全场第一次喘气。"],["再现与加速","主题再冲回来时速度更快、配置更满，锣鼓把结尾推到最响。"]],"quote":"过年最响的那一段，其实是为了让中间那一段安静显得珍贵。","timeline":[["引子","锣鼓与铜管齐奏，把场子叫醒。",false],["主题一","秧歌调，弦乐主奏，脚步轻快。",true],["中段","速度放缓，旋律舒展，像热闹里的一次深呼吸。",true],["再现","主题回归，配器加厚。",false],["尾声","锣鼓推着全体加速，停在最响的一击。",false]],"story":"1955 年前后，李焕之把陕北民间秧歌的调子写成《春节组曲》，序曲是其中最有名的一章。它本来是写给中国听众的「过年声音」，后来成了全世界新年音乐会上的常客——维也纳的乐团奏它，并不违和。","stage":"纯器乐。留意打击乐手：他们在这首里的存在感，比整场任何一首都强。","rock":"给摇滚耳朵的翻译：引子那一下相当于全场齐奏的第一记 riff，锣鼓就是军鼓滚奏；中段慢板是 ballad 插进来、再回主歌的结构。","essay":"你从小听到大，但多半没注意它的结构其实很「现代」：先用一个最吵的开场建立音量基准，再用一个安静的段落把基准调低，最后回到原主题时，同样的音符会显得比开头更亮。这是所有现场演出都在用的心理把戏。","search":"李焕之 春节序曲"},{"num":2,"part":1,"fam":2,"title":"《〈狄托的仁慈〉序曲》","who":"莫扎特 · K. 621 · 1791 · 莫扎特最后一部歌剧","dur":"约 4–5 分钟","primer":"一部关于「宽恕」的罗马歌剧的开场曲。全剧从动笔到上演只用了三十九天。","now":"听它的分寸——这是莫扎特晚年最克制的一次华丽。","points":[["附点节奏的开场","弦乐用庄重的附点节奏起步，定音鼓在下面托着，像典礼的脚步声。"],["号角式的铜管","铜管随后给出几记号角动机，贵气，但不炫耀。"],["主体是端庄的快板","没有太多戏剧冲突，只是把歌剧院的大门郑重推开。"],["听它的「不着急」","没有任何声部抢拍；每个乐句都留了呼吸的空隙。"]],"quote":"一个人在一生最后几个月写下的开场曲，居然一点都不慌张。","timeline":[["庄重引子","附点节奏加定音鼓，仪式感。",true],["号角动机","铜管接上，像宣布典礼开始。",false],["主部","明亮端庄的快板，弦乐四方步。",true],["收束","干净利落地结束，不拖泥带水。",false]],"story":"1791 年，布拉格要办利奥波德二世加冕庆典，莫扎特接下这部歌剧，三十九天内写完，学生苏斯迈尔还帮着写了部分宣叙调。同年 12 月莫扎特去世，这是他最后一部歌剧。首演并不算成功，它的价值要到二十世纪才被重新认识。","stage":"纯器乐。台上的重心在弦乐的整齐度上——附点节奏一旦不齐，庄重感立刻垮掉。","rock":"给摇滚耳朵的翻译：把它当成「生涯最后一张专辑」的开场曲——三周录完双专辑的那种效率，而且开场曲里没有任何炫技，只有气场。","essay":"莫扎特晚期有一种特殊的「简单」：表面上是四方步，内里每个声部都在互相看。这首序曲之所以耐听，是因为它不靠高潮取胜，靠的是密度——同样的音型反复出现，但每次换一个声部接手，像一场排练得极好的合唱。","search":"莫扎特 狄托的仁慈 序曲"},{"num":3,"part":1,"fam":3,"title":"《你们可知道什么是爱情》","who":"莫扎特 · 选自《费加罗的婚礼》K. 492 · 1786 · 凯鲁比诺","dur":"约 3 分钟","primer":"剧中少年凯鲁比诺的一首自白歌，由女声反串演唱——这就是「裤装角色」。","now":"听那句歌词是怎么被「问」出来的——它先是犹豫，然后一口气说完。","points":[["A 段：欲言又止","开头同一句旋律反复出现，像鼓足勇气才问出口。"],["B 段：越唱越流畅","进入第二段后旋律放开，心动全说了出来。"],["乐队极轻","弦乐和木管几乎不抢，只是托着人声——注意人声下面的呼吸。"],["盯住那一句","「你们可知道什么是爱情」——其余都是它的铺垫。"]],"quote":"一个人第一次把喜欢说出口时，声音是抖的。莫扎特把那个抖动写成了旋律。","timeline":[["前奏","乐队轻轻起，弦乐托底。",false],["A 段","同一句反复，羞怯、欲言又止。",true],["B 段","旋律放开，情绪涌出来。",true],["再现","回到问句，但这次不再犹豫。",false]],"lyric":{"orig":"Voi che sapete che cosa è amor, donne, vedete s'io l'ho nel cor.","zh":"你们这些知道什么是爱情的人啊，请看看它是否就在我心里。","note":"凯鲁比诺对着伯爵夫人唱——名义上是唱一首自己写的歌，实际上是在向夫人表白。"},"story":"1786 年，《费加罗的婚礼》在维也纳首演，莫扎特三十岁。凯鲁比诺这个角色原本是为女高音写的，后来也常由女中音演唱——这就是「裤装角色」的传统。","stage":"少年凯鲁比诺被伯爵撞见后，伯爵夫人让他唱一首自己的歌来赎罪，他唱的就是这首。台上的看点是：这位「少年」由女声扮演，嗓音里的少年气比少年本人更准。","rock":"给摇滚耳朵的翻译：这是在客厅里当场弹唱自己写的情歌 demo——而且唱给心上人听，心上人还得装作只在听歌。","essay":"莫扎特写这段用的是他最省笔墨的手段：让旋律在同一句上打转，再在第二次把它推高一点。你会发现「问句」和「答句」并不对称——问的时候短，答的时候长，这正是心跳的形状。","search":"莫扎特 你们可知道什么是爱情"},{"num":4,"part":1,"fam":2,"title":"《引子与回旋随想曲》","who":"圣-桑 · Op. 28 · 1863 · 为萨拉萨蒂而作","dur":"约 9–10 分钟","primer":"小提琴与乐队的一首「独白＋炫技」两段式乐曲：前半慢，后半快。","now":"先跟住小提琴的「脸色」——前半段它在想事，后半段它开始跑。","points":[["引子：低声独白","开头只有小提琴自己，缓慢、忧郁，乐队在下面轻轻铺着。"],["回旋主题","一个带西班牙舞味的轻快主题反复回来——这就是「回旋」的含义。"],["插部炫技","主题之间不断插进新的高难段落：快速跑动、跳弓、双音、泛音。"],["尾声","最后一段速度再提，像冲刺到终点。"]],"quote":"上半场最像吉他英雄 solo 的几分钟：先是 ballad 前奏，然后开始 shred。","timeline":[["引子","小提琴独白，缓慢忧郁。",true],["回旋主题","轻快主题第一次出现。",true],["插部一","炫技段，乐队退后。",false],["主题回归","主题再回来，换了花样。",false],["插部二","更高难度的技巧。",true],["尾声","加速冲刺，收在辉煌的一击。",false]],"story":"1863 年，圣-桑二十八岁，写下这首题献给西班牙小提琴家萨拉萨蒂的曲子。萨拉萨蒂是当时最耀眼的演奏家之一，这首作品几乎是为他的技术量身定做的。","stage":"纯器乐，独奏小提琴是绝对主角。留意乐团的退让——他们越安静，独奏越显。","rock":"给摇滚耳朵的翻译：引子是 ballad 前奏，回旋曲是 shred；「回旋」就是同一个 riff 反复回来、中间不断插 solo 的结构。","essay":"「回旋」（rondo）这种曲式对摇滚耳朵特别友好：它就是「主歌—solo—主歌—solo」的循环。圣-桑在循环里做了件聪明事——每次主题回来都更华丽一点，所以你不会觉得重复，只会觉得升级。","search":"圣桑 引子与回旋随想曲 小提琴"},{"num":5,"part":1,"fam":2,"title":"《维利亚之歌》","who":"莱哈尔 · 选自《风流寡妇》· 1905 · 汉娜","dur":"约 5–6 分钟","primer":"轻歌剧《风流寡妇》里的一首圆舞曲咏叹调，用一个森林童话讲一段暗恋。","now":"听它怎么从「讲故事」慢慢变成「讲自己」。","points":[["开头极轻","像在耳边讲一个传说：森林里的仙女维利亚，让每个走进去的人都着了迷。"],["独奏小提琴的穿插","小提琴像回声一样绕在人声旁边，这是这首曲子的签名。"],["越唱越铺开","从「传说里的她」慢慢唱到自己的心事，音量一层层打开。"],["圆舞曲的三拍子","别数拍子，跟着晃——这是维也纳轻歌剧最擅长的事。"]],"quote":"她唱的是一个仙女，其实是在说自己。","timeline":[["引子","乐队极轻，像翻开一本童话。",false],["主题","人声进入，讲维利亚的传说。",true],["小提琴应答","独奏小提琴在句尾补一句。",true],["展开","音量打开，从传说转向自己。",true],["收束","回到最轻的一句，童话合上。",false]],"lyric":{"orig":"Vilja, o Vilja! Du Waldmärchen, wie dich mein Sinn versteht …","zh":"维利亚，哦维利亚！你这林中的童话，我的心是这样懂你……","note":"汉娜唱的是「森林仙女维利亚」的故事，但听的人都知道她在说谁。"},"story":"1905 年，《风流寡妇》在维也纳首演，莱哈尔三十五岁。这部轻歌剧让「维也纳轻歌剧」这个词有了黄金年代的分量，也把圆舞曲重新推回了世界舞台。","stage":"汉娜在一场晚宴上被请出来唱歌。她唱的是传说，眼睛看的是达尼洛。台上的看点是：歌越唱越大，而人物越唱越藏。","rock":"给摇滚耳朵的翻译：圆舞曲的三拍子就是 6/8 拍抒情摇滚的祖先；那把独奏小提琴是整首歌的 guitar hook，反复回来。","essay":"莱哈尔的厉害之处在于「轻」：他让一段心事显得毫不费力。留意人声与小提琴的对话——小提琴从不抢人声，它只在句尾补一句，像有人替你把话说完。","search":"莱哈尔 维利亚之歌"},{"num":6,"part":1,"fam":3,"title":"《〈地狱中的奥菲欧〉序曲》","who":"奥芬巴赫 · 轻歌剧 · 1858 · 巴黎","dur":"约 9 分钟","primer":"一部把希腊神话改成闹剧的轻歌剧的开场曲，最出名的是那段康康舞。","now":"听到那段「哒—哒—哒」的康康舞时，你就知道它来了——那是全场最淘气的一分钟。","points":[["神话被改成了闹剧","奥芬巴赫让冥界大冒险一点也不悲壮，全是调皮。"],["旋律串烧","序曲把剧中最上口的旋律串起来，像一张精选辑的开场。"],["康康舞","那段 Galop infernal 通常在后段把气氛彻底点燃。"],["留心速度","它会一路加速——听到最后，你的头会自己点起来。"]],"quote":"冥界听起来应该是阴森的；奥芬巴赫偏要它像一场乡村婚礼。","timeline":[["开场","轻快地起，音乐里带着坏笑。",false],["主题群","剧中最好听的旋律轮流登场。",true],["圆舞曲段","短暂舒展，像闹剧里的一次喘息。",false],["康康舞","Galop infernal，全场最上头。",true],["收尾","加速到最后一击。",false]],"story":"1858 年，《地狱中的奥菲欧》在巴黎首演，奥芬巴赫三十九岁。他一生写了几十部轻歌剧，被称为「轻歌剧之王」；这部是其中最有名的一部，康康舞后来成了全世界都认识的旋律。","stage":"纯器乐。留意乐团在康康舞那一段的整齐度——所有声部同时踩在同一个点上。","rock":"给摇滚耳朵的翻译：康康舞是「全场大合唱式安可」的祖宗——后世无数电影、球场、广告都借过它。","essay":"奥芬巴赫的讽刺是双向的：他嘲神话，也嘲沙龙里的正经人。所以这段音乐听起来既轻佻又精确——每个音都在该在的位置上，闹剧才显得高级。","search":"奥芬巴赫 地狱中的奥菲欧 序曲"},{"num":7,"part":2,"fam":1,"title":"《〈蝙蝠〉序曲》","who":"小约翰·施特劳斯 · 轻歌剧《蝙蝠》· 1874 · 维也纳","dur":"约 8–9 分钟","now":"你已经会哼了，这次听它的结构——先悄悄入场，再一层层把舞厅点亮。","points":[["神秘的开头","低音弦乐和木管压着声音起，像有人蹑手蹑脚进门。"],["突然亮灯","随后像整座维也纳舞厅一下开灯，圆舞曲和波尔卡轮流登场。"],["越来越快","后半段把全剧最好听的唱段串起来，速度一路往上。"],["名字别误会","《蝙蝠》不是恐怖故事，是一场化装舞会上的恶作剧。"]],"quote":"八分钟，把整部轻歌剧最好的旋律都先给你——这是维也纳人的开场白。","timeline":[["潜入","低音区，神秘压低。",true],["圆舞曲","主题亮出，舞厅开灯。",true],["波尔卡","节奏变紧，脚步变碎。",false],["唱段串烧","全剧最上口的旋律集中出现。",true],["冲刺","越转越快，收在最亮处。",false]],"story":"1874 年，《蝙蝠》在维也纳首演，小约翰·施特劳斯四十九岁。他一生写了五百多首舞曲，被叫作「圆舞曲之王」——但他一直想写一部真正的歌剧，《蝙蝠》就是那部作品。","stage":"纯器乐。留意弦乐在开场那种「压着」的声音是怎么做出来的——那不是音量小，是弓法轻。","rock":"给摇滚耳朵的翻译：把它当成一支八分钟的 medley 开场——把专辑里最好的四首单曲剪在一起，而且顺序刚好越来越快。","essay":"序曲这种体裁在维也纳有个不成文的规矩：必须让观众在十分钟内「预习」全剧。《蝙蝠》序曲把这规矩做到了极致——它几乎不给你喘息，一个旋律还没落地，下一个已经在门口等着。","search":"小约翰施特劳斯 蝙蝠序曲"},{"num":8,"part":2,"fam":1,"title":"《天鹅湖》圆舞曲","who":"柴可夫斯基 · 芭蕾舞剧《天鹅湖》Op. 20 · 第一幕 · 1876","dur":"约 7 分钟","now":"旋律你熟，这次听铜管那记「亮相」，和之后弦乐怎么一层层叠上去。","points":[["铜管的亮相","开头铜管先给一记宣告，弦乐随即拉开大旋律。"],["三拍子的波浪","旋律像波浪一样一层层荡开，身体会比脑子先想转圈。"],["别和《四小天鹅》搞混","后者是木管蹦蹦跳跳的短旋律；这首是大开大合的华尔兹。"],["层次感","留意中段配器变薄、只剩弦乐——之后全奏再回来时会更亮。"]],"quote":"一首七分钟的 prog rock 长曲：主题、变奏、再高潮，全写在舞池里。","timeline":[["亮相","铜管宣告，舞会开始。",true],["主题","弦乐拉开大旋律。",true],["变奏","配器变薄，旋律换声部。",false],["再高潮","全奏回归，更厚更亮。",true],["收束","停在舞会的一记转身。",false]],"story":"1876 年，《天鹅湖》在莫斯科首演，柴可夫斯基三十六岁。首演并不成功，直到 1895 年彼季帕与伊万诺夫重新编排，才成了今天的样子。","stage":"纯器乐（无舞者）。它原本是给舞者写的，所以听起来自带「脚步」——留意低音声部一直在走。","rock":"给摇滚耳朵的翻译：这就是 prog rock 的结构——一个主题被反复变奏，每次换一件乐器当主唱，最后全乐队一起上。","essay":"柴可夫斯基给芭蕾写的音乐有个特点：它不「配」舞，它自己就是舞。所以即使台上没有舞者，这段圆舞曲也能让你在座位上想站起来。","search":"柴可夫斯基 天鹅湖 圆舞曲"},{"num":9,"part":2,"fam":1,"title":"《卡门》组曲","who":"比才 · 选自歌剧《卡门》的器乐选段 · 1875","dur":"约 12 分钟","now":"这次别急着找旋律——去听前奏曲里那条「往下走的音阶」，它是全剧的命运动机。","points":[["命运动机","前奏曲里那段下行的音阶会反复出现，像一句甩不掉的话。"],["斗牛士进行曲","神气十足，昂首踏步——这是组曲里最「正面」的一段。"],["间奏曲的长笛","有一段长笛独奏很安静，可以在狂欢里当一次深呼吸。"],["组曲不是整部歌剧","它把最好听的器乐段落串成一组「无词精选」。"]],"quote":"没人在唱，但卡门里最火的旋律都在这里排队登场。","timeline":[["前奏曲","命运动机加斗牛士主题。",true],["阿拉贡舞曲","西班牙色彩，节奏紧。",false],["间奏曲","长笛独奏，安静。",true],["进行曲段","节奏推进，气氛转热。",false],["终段","回到最亮的主题收尾。",false]],"story":"1875 年，《卡门》在巴黎首演，比才三十六岁。首演反应冷淡，三个月后比才去世，没能看到它成为世界上最常演的歌剧之一。组曲是后来由他人从歌剧里抽出来编配的。","stage":"纯器乐。留意长笛那段——全乐队安静下来，只留一件乐器，这是今晚最好的「深呼吸」时刻。","rock":"给摇滚耳朵的翻译：把它当成一张精选集（Greatest Hits）——命运动机是贯穿全辑的 riff，其余是单曲。","essay":"比才在《卡门》里做了一件当时很冒险的事：让音乐不为「美」服务，而为「真」服务。所以这段组曲听起来既热烈又带点不安——它一直在告诉你，故事不会有好结局。","search":"比才 卡门组曲"},{"num":10,"part":2,"fam":2,"title":"《哈巴涅拉》","who":"比才 · 选自《卡门》· 卡门登场唱段 · 1875","dur":"约 4–5 分钟","primer":"卡门第一次出场时唱的歌，歌词把爱情比作一只驯不服的野鸟。","now":"盯住低音——那条往下走的线像舞步一样反复，卡门就是踩着它出来的。","points":[["哈巴涅拉节奏","带附点的拉丁舞步，慵懒，重音常落在第二拍。"],["半音下滑的旋律","旋律里半音往下滑，听感有点「摇摇欲坠」的魅惑。"],["低音是主角","低音那条下行线会在后面反复回来——记住它。"],["合唱的呼应","后面合唱会跟着轻轻重复她的句子，像观众在传话。"]],"quote":"当低音像舞步一样往下滑，你就知道卡门来了。","timeline":[["引子","低音走出那条下行线。",true],["主歌","卡门开口，慵懒的附点节奏。",true],["副歌","旋律往上翻，合唱跟进。",false],["反复","同一句再唱一遍，更笃定。",false]],"lyric":{"orig":"L'amour est un oiseau rebelle que nul ne peut apprivoiser.","zh":"爱情是一只倔强的鸟，谁也无法驯服它。","note":"卡门对着唐·何塞唱——这是全剧第一次交锋，她用歌把他拉进来。"},"story":"1875 年，《卡门》在巴黎首演。哈巴涅拉原本是古巴的舞曲，比才把它搬进歌剧时，欧洲人第一次在歌剧院里听到这种「不讲道理」的节奏。","stage":"卡门在塞维利亚烟厂门口第一次出场，所有人都在看她。她不唱给某个人，她唱给所有人——但眼睛落在唐·何塞身上。","rock":"给摇滚耳朵的翻译：低音那条下行线就是贯穿全曲的贝斯 riff；卡门每次出场都踩在同一个 riff 上。","essay":"哈巴涅拉的重音不在第一拍，而在第二拍，所以你的脚会先于脑子开始动。这种「反拍」后来成了整个拉丁音乐的地基，也悄悄影响了二十世纪的流行乐。","search":"比才 哈巴涅拉"},{"num":11,"part":2,"fam":3,"title":"《吉普赛之歌》","who":"比才 · 选自《卡门》· 第二幕 · 1875","dur":"约 4–5 分钟","primer":"卡门和女友们在小酒馆里的舞蹈歌，又译「波希米亚之歌」。","now":"听它怎么「烧起来」——铃鼓一响，速度和音量一起往上走。","points":[["铃鼓开路","铃鼓一路叮当作响，像火苗被越扇越高。"],["速度越来越快","这是全剧最「野」的一段，越到后面越不管不顾。"],["和哈巴涅拉对照","哈巴涅拉是慢热，这首是烧起来——两首连着听，就是卡门的两副面孔。"],["合唱与舞蹈","台上有舞步、有拍手，声音是从动作里出来的。"]],"quote":"铃鼓一响，舞步加速——下半场最热的一把火。","timeline":[["铃鼓起","打击乐先点燃节奏。",true],["主歌","卡门开口，带舞步。",true],["加速","音型重复、叠加、变快。",true],["高潮","人声近乎喊出来，全场最热。",true],["收束","一个急停。",false]],"lyric":{"orig":"Les tringles des sistres tintaient, tous les accords tintaient aussi …","zh":"铃鼓的三角铁叮当作响，所有的琴弦也跟着响……","note":"卡门在小酒馆里和女友们唱跳。这段热闹里藏着不安——唐·何塞就在人群里看着她。"},"story":"《卡门》第二幕发生在小酒馆里。比才把这段写得像一场真正的即兴：音型重复、变快、叠加，人声不再「唱」，而是在「喊」——这是十九世纪歌剧里少见的粗粝。","stage":"小酒馆里，卡门和女友们围成一圈，边唱边跳。台上的看点是「越来越快」——演员和乐队都在往同一个方向冲。","rock":"给摇滚耳朵的翻译：这是现场即兴 jam 段——打击乐手在台上被点燃，速度一路往上，没人打算停下来。","essay":"比才在这里用了一个很朴素的手段：同一个音型不断重复，只靠速度和力度的叠加把气氛推上去。你会听到「重复」本身变成了一种力量——这正是后来摇滚乐最常用的武器。","search":"比才 吉普赛之歌"},{"num":12,"part":2,"fam":1,"title":"《春之声圆舞曲》","who":"小约翰·施特劳斯 · Op. 410 · 1883","dur":"约 7–8 分钟","now":"旋律你熟，这次听它「跳」的那一下——重音不在拍头，而在拍尾。","points":[["跳跃的旋律","旋律轻快跳跃，像春天一下子绽放；重音常落在弱拍上。"],["中间舒展下来","中段会慢下来，像春风吹过，之后再回到主题。"],["原本是给人唱的","它最初是写给女高音的声乐圆舞曲，后来更常以管弦乐版上演。"],["不用数拍子","跟着旋律晃就对了。"]],"quote":"如果说《蝙蝠》是夜色，这首就是清晨——轻盈、亮晶晶。","timeline":[["开场","跳跃的主题，轻快。",true],["主题反复","配器加厚，色彩变亮。",false],["中段","舒展，旋律拉长。",true],["回归","主题再回来，更亮。",false],["收尾","轻巧地停住。",false]],"story":"1883 年，小约翰·施特劳斯五十八岁，写下这首题献给女高音的圆舞曲。它在维也纳首演后迅速成了音乐会常客。","stage":"纯器乐（本场是否加人声以现场为准）。留意弦乐的跳弓——那种轻是拉出来的，不是少拉出来的。","rock":"给摇滚耳朵的翻译：一首「明亮的开场曲」，像春天第一张阳光专辑；重音在弱拍上，所以它听起来一直在往前赶。","essay":"施特劳斯家族写圆舞曲有个秘诀：让重音「晚一点」。这一下延迟让音乐有了弹性，像人走路时脚尖先着地——这是维也纳圆舞曲最迷人也最难学的地方。","search":"小约翰施特劳斯 春之声圆舞曲"},{"num":13,"part":2,"fam":1,"title":"《茉莉花》","who":"江苏民歌 · 何仿采集整理 · 管弦乐改编","dur":"约 4 分钟","now":"这次别只跟着哼——听它怎么把一首五声音阶的小调，变成整场最盛大的收尾。","points":[["你从小会哼","好一朵美丽的茉莉花——这首你不用学就会。"],["五声音阶","它只用五个音，所以怎么配器都不会跑味。"],["普契尼借过它","普契尼把它写进了《图兰朵》，所以维也纳乐团奏它一点不违和。"],["放在最后","新年音乐会通常用它收尾，负责最后一句「宾至如归」。"]],"quote":"全场用你从小会哼的旋律收尾——这是今晚最稳的一道送分题。","timeline":[["引子","乐队轻轻铺垫。",false],["主题","旋律第一次出现，干净。",true],["变奏","配器加厚，旋律变华丽。",true],["全奏","全体合奏，最盛大的一次。",false],["收束","回到最安静的一句。",false]],"story":"1942 年，何仿在江苏六合采集到这首民歌，1950 年代整理定稿。它后来成了中国民歌在世界上最广为人知的一首。","stage":"纯器乐（也可能有女声，以现场为准）。留意最后一次全奏——那是今晚整场最「满」的瞬间之一。","rock":"给摇滚耳朵的翻译：这是今晚的 sing-along 时刻——全场大合唱的安可位置，只不过词你早就背下来了。","essay":"一首只用五个音的民歌，能在维也纳乐团的节目单上占据最后一首，靠的不是复杂，而是它足够「空」——空到任何配器、任何速度、任何国籍的乐团都能把自己放进去。","search":"茉莉花 管弦乐"}]}</script>
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var P = DATA.pieces, M = DATA.meta;
+  var KEY = "concert:2026-12-29:v1";
+  var COVER = 0, INTER = 7, FINALE = 15, LAST = 15;
+
+  var S = { pos: 0, done: {}, dark: false, deep: false, fav: "", memo: "", enc: [], clock: { dur: 1200, endsAt: 0, paused: false } };
+  try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") {
+    for (var k in raw) { if (Object.prototype.hasOwnProperty.call(raw, k)) S[k] = raw[k]; }
+  } } catch (e) {}
+  if (typeof S.pos !== "number" || S.pos < 0 || S.pos > LAST) S.pos = 0;
+  if (!S.clock || typeof S.clock.dur !== "number") S.clock = { dur: 1200, endsAt: 0, paused: false };
+  if (!Array.isArray(S.enc)) S.enc = [];
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function pieceAt(pos) {
+    if (pos >= 1 && pos <= 6) return P[pos - 1];
+    if (pos >= 8 && pos <= 14) return P[pos - 2];
+    return null;
+  }
+  function posOf(num) { return num <= 6 ? num : num + 1; }
+  function partLabel(part) { return part === 1 ? "上半场 · PART I" : "下半场 · PART II"; }
+  function doneCount() { var n = 0; for (var i = 0; i < P.length; i++) if (S.done[P[i].num]) n++; return n; }
+  function searchURL(q) { return "https://music.163.com/#/search/m/?s=" + encodeURIComponent(q) + "&type=1"; }
+
+  /* ---------- screens ---------- */
+  function coverHTML() {
+    var next = S.pos > 0 ? S.pos : 1;
+    var resume = S.pos > 0;
+    var credits = M.credits.map(function (c) { return "<span><b>" + esc(c[0]) + "</b>" + esc(c[1]) + "</span>"; }).join("");
+    return '<section class="cover">' +
+      '<p class="eyebrow">现场伴听 · LIVE COMPANION</p>' +
+      '<h1 tabindex="-1">' + esc(M.ensemble) + '<br><em>' + esc(M.event) + '</em></h1>' +
+      '<p class="meta-line">' + esc(M.date) + ' · ' + esc(M.city) + ' · 13 首 · 上半场 6 / 下半场 7</p>' +
+      '<p class="lede">这不是讲义，是一件伴听仪器。每首只给你一屏：<b>此刻听什么</b>、几个值钱的瞬间、一句能记住的话。想深挖，再展开结构地图、创作现场和原文译意。</p>' +
+      '<div class="credits">' + credits + '</div>' +
+      '<ol class="how">' +
+        '<li><span class="n">1</span><p><b>按顺序走。</b>一首结束，点一下「下一首」。进度自动记住，中途走神也能从节目单跳回来。</p></li>' +
+        '<li><span class="n">2</span><p><b>只读一屏。</b>现场卡控制在几秒能扫完的字数；长内容折叠在下面，座位上提前看时打开「细读」。</p></li>' +
+        '<li><span class="n">3</span><p><b>暗处护眼。</b>开场前点右上角「超暗」，亮度再压一档。屏幕常亮已尽量保持。</p></li>' +
+      '</ol>' +
+      '<button type="button" class="btn primary" id="start">' + (resume ? "继续 · 第 " + String(pieceAt(next) ? pieceAt(next).num : 1).padStart(2, "0") + " 首" : "开始 · 第 01 首") + '</button>' +
+      (resume ? '<button type="button" class="btn ghost" id="restart">从第 01 首重新开始</button>' : "") +
+      '<p class="fine">曲目、顺序与时长为预习整理，最终以现场为准。页面不内嵌音频；每首底部的网易云入口是搜索页。进度只存在这台设备的浏览器里。</p>' +
+      '</section>';
+  }
+
+  function timelineHTML(p) {
+    return '<div class="tl">' + p.timeline.map(function (t) {
+      return '<div class="tl-node' + (t[2] ? " hot" : "") + '"><h3>' + esc(t[0]) + '</h3><p>' + esc(t[1]) + '</p></div>';
+    }).join("") + '</div>';
+  }
+
+  function pieceHTML(p) {
+    var openAll = S.deep;
+    var points = p.points.map(function (pt) {
+      return "<li><b>" + esc(pt[0]) + "</b>" + esc(pt[1]) + "</li>";
+    }).join("");
+    var lyric = p.lyric ? (
+      '<details class="more"' + (openAll ? " open" : "") + '><summary><span>原文与译意</span></summary><div class="more-body"><div class="lyric">' +
+      '<p class="orig" lang="it">' + esc(p.lyric.orig) + '</p>' +
+      '<p class="zh">' + esc(p.lyric.zh) + '</p>' +
+      '<p class="note">' + esc(p.lyric.note) + '</p></div></div></details>') : "";
+    return '<article class="piece" data-num="' + p.num + '">' +
+      '<div class="kicker"><span>' + partLabel(p.part) + '</span><span class="sep"></span><span class="dur">' + esc(p.dur) + '</span></div>' +
+      '<div class="numeral" aria-hidden="true">' + String(p.num).padStart(2, "0") + '</div>' +
+      '<h1 class="title" tabindex="-1">' + esc(p.title) + '</h1>' +
+      '<p class="who">' + esc(p.who) + '</p>' +
+      (p.primer ? '<p class="primer"><span>这是什么</span>' + esc(p.primer) + '</p>' : "") +
+      '<section class="now" aria-label="此刻听什么"><h2>此刻听什么</h2><p>' + esc(p.now) + '</p></section>' +
+      '<ul class="points">' + points + '</ul>' +
+      '<blockquote class="quote"><p>' + esc(p.quote) + '</p></blockquote>' +
+      '<details class="more" open><summary><span>结构地图</span></summary><div class="more-body">' + timelineHTML(p) + '</div></details>' +
+      '<details class="more"' + (openAll ? " open" : "") + '><summary><span>创作现场</span></summary><div class="more-body"><p>' + esc(p.story) + '</p></div></details>' +
+      '<details class="more"' + (openAll ? " open" : "") + '><summary><span>此刻台上</span></summary><div class="more-body"><p>' + esc(p.stage) + '</p></div></details>' +
+      lyric +
+      '<details class="more"' + (openAll ? " open" : "") + '><summary><span>给摇滚耳朵</span></summary><div class="more-body"><p>' + esc(p.rock) + '</p></div></details>' +
+      '<details class="more"' + (openAll ? " open" : "") + '><summary><span>细读</span></summary><div class="more-body"><p>' + esc(p.essay) + '</p></div></details>' +
+      '<a class="search" href="' + searchURL(p.search) + '" target="_blank" rel="noopener">网易云搜这首 ↗</a>' +
+      '</article>';
+  }
+
+  function interHTML() {
+    var second = P.filter(function (p) { return p.part === 2; }).map(function (p) {
+      return '<li><span class="n">' + String(p.num).padStart(2, "0") + '</span><span class="t">' + esc(p.title) + '</span><span class="d">' + esc(p.dur) + '</span></li>';
+    }).join("");
+    return '<section class="inter">' +
+      '<p class="eyebrow">中场休息 · INTERMISSION</p>' +
+      '<h1 class="title" tabindex="-1">中场</h1>' +
+      '<p class="who">下半场 7 首，全是舞曲、组曲和选段——比上半场更上口。</p>' +
+      '<div class="clock" id="clock"><div class="time" id="clock-time">20:00</div><div class="state" id="clock-state">未开始</div></div>' +
+      '<div class="clock-actions">' +
+        '<button type="button" class="go" id="clock-toggle">开始</button>' +
+        '<button type="button" id="clock-minus">−1 分</button>' +
+        '<button type="button" id="clock-plus">+1 分</button>' +
+        '<button type="button" id="clock-reset">重置</button>' +
+      '</div>' +
+      '<div class="presets"><button type="button" data-preset="900">15 分钟</button><button type="button" data-preset="1200">20 分钟</button><button type="button" data-preset="1500">25 分钟</button></div>' +
+      '<h2 class="sub">下半场预告</h2><ol class="preview">' + second + '</ol>' +
+      '</section>';
+  }
+
+  function finaleHTML() {
+    var opts = '<option value="">— 选择一首 —</option>' + P.map(function (p) {
+      return '<option value="' + esc(p.title) + '"' + (S.fav === p.title ? " selected" : "") + '>' + String(p.num).padStart(2, "0") + ' · ' + esc(p.title) + '</option>';
+    }).join("");
+    var enc = S.enc.map(function (e, i) {
+      return '<li><b>' + esc(e.t) + '</b><span>' + esc(e.n) + '</span><button type="button" data-enc-del="' + i + '">删除</button></li>';
+    }).join("");
+    return '<section class="finale">' +
+      '<p class="eyebrow">谢幕 · CURTAIN CALL</p>' +
+      '<h1 class="title" tabindex="-1">今晚听完了</h1>' +
+      '<p class="who">已听 ' + doneCount() + ' / 13 首。趁记忆还热，把今晚留下。</p>' +
+      '<div class="field"><label for="fav">最爱的一首</label><select id="fav">' + opts + '</select></div>' +
+      '<div class="field"><label for="memo">一句话回忆</label><textarea id="memo" rows="3" maxlength="80" placeholder="哪个瞬间让你抬起了头？">' + esc(S.memo) + '</textarea></div>' +
+      '<div class="field"><span class="label">返场速记</span>' +
+        '<div class="encore-add"><input type="text" id="enc-title" placeholder="返场曲名" maxlength="30"><input type="text" id="enc-note" placeholder="一句印象" maxlength="40"><button type="button" id="enc-add">添加</button></div>' +
+        '<ul class="enc" id="enc-list">' + enc + '</ul>' +
+      '</div>' +
+      '<div class="gen"><button type="button" class="btn primary" id="gen-card">生成回忆长图</button><button type="button" class="btn ghost" id="gen-text">复制文字版</button></div>' +
+      '<div class="out" id="out"></div>' +
+      '<p class="fine">长图与文字都只在本机生成，不上传任何服务器。</p>' +
+      '</section>';
+  }
+
+  function render(pos) {
+    if (pos === COVER) return coverHTML();
+    if (pos === INTER) return interHTML();
+    if (pos === FINALE) return finaleHTML();
+    var p = pieceAt(pos);
+    return p ? pieceHTML(p) : coverHTML();
+  }
+
+  /* ---------- chrome ---------- */
+  var stage = document.getElementById("stage");
+  var where = document.getElementById("where");
+  var railFill = document.getElementById("rail-fill");
+  var btnPrev = document.getElementById("btn-prev");
+  var btnNext = document.getElementById("btn-next");
+  var sweep = document.getElementById("sweep");
+  var btnDark = document.getElementById("btn-dark");
+  var btnDeep = document.getElementById("btn-deep");
+  var btnMenu = document.getElementById("btn-menu");
+  var drawer = document.getElementById("drawer");
+  var dlist = document.getElementById("dlist");
+  var busy = false;
+
+  function chrome() {
+    var p = pieceAt(S.pos);
+    where.textContent = p ? ("第 " + String(p.num).padStart(2, "0") + " / 13 首") : (S.pos === INTER ? "中场" : (S.pos === FINALE ? "谢幕" : "开场"));
+    railFill.style.width = (doneCount() / 13 * 100) + "%";
+    btnPrev.disabled = S.pos === 0;
+    btnPrev.textContent = S.pos === 1 ? "封面" : (S.pos === 8 ? "中场" : "上一首");
+    var nx = S.pos + 1;
+    var np = pieceAt(nx);
+    if (S.pos === LAST) {
+      btnNext.innerHTML = "回到开头";
+    } else if (S.pos === 6) {
+      btnNext.innerHTML = '下一首<small>中场休息</small>';
+    } else if (S.pos === INTER) {
+      btnNext.innerHTML = '下一首<small>07 · 《〈蝙蝠〉序曲》</small>';
+    } else if (S.pos === 14) {
+      btnNext.innerHTML = '下一首<small>谢幕 · 留下今晚</small>';
+    } else if (np) {
+      btnNext.innerHTML = '下一首<small>' + String(np.num).padStart(2, "0") + " · " + esc(np.title) + '</small>';
+    } else {
+      btnNext.innerHTML = "下一首";
+    }
+    btnDark.setAttribute("aria-pressed", S.dark ? "true" : "false");
+    btnDeep.setAttribute("aria-pressed", S.deep ? "true" : "false");
+    document.documentElement.classList.toggle("dark", !!S.dark);
+    document.documentElement.classList.toggle("deep", !!S.deep);
+  }
+
+  function stagger() {
+    var kids = stage.children;
+    for (var i = 0; i < kids.length; i++) kids[i].style.setProperty("--d", i);
+  }
+
+  function paint() {
+    stage.innerHTML = render(S.pos);
+    stagger();
+    chrome();
+    bind();
+    if (S.pos === INTER) tickClock();
+  }
+
+  function go(pos, instant) {
+    if (busy || pos === S.pos || pos < 0 || pos > LAST) return;
+    var cur = pieceAt(S.pos);
+    if (cur && pos > S.pos) S.done[cur.num] = true;
+    if (pos === COVER) S.done = {};
+    S.pos = pos;
+    save();
+    if (instant) { paint(); focusTitle(); return; }
+    busy = true;
+    stage.classList.add("leaving");
+    sweep.classList.remove("on");
+    void sweep.offsetWidth;
+    sweep.classList.add("on");
+    window.setTimeout(function () {
+      window.scrollTo(0, 0);
+      stage.classList.remove("leaving");
+      stage.classList.add("entering");
+      paint();
+      focusTitle();
+      window.setTimeout(function () { stage.classList.remove("entering"); busy = false; }, 700);
+    }, 340);
+  }
+
+  function focusTitle() {
+    var t = stage.querySelector(".title, .cover h1");
+    if (t && t.focus) { try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); } }
+  }
+
+  /* ---------- drawer ---------- */
+  function buildDrawer() {
+    var html = "";
+    var parts = [[1, "上半场"], [2, "下半场"]];
+    parts.forEach(function (pr) {
+      html += '<li class="grp">' + pr[1] + '</li>';
+      P.forEach(function (p) {
+        if (p.part !== pr[0]) return;
+        var cur = pieceAt(S.pos) === p;
+        var done = !!S.done[p.num];
+        html += '<li class="' + (cur ? "cur " : "") + (done ? "done" : "") + '"><button type="button" data-jump="' + posOf(p.num) + '">' +
+          '<span class="n">' + String(p.num).padStart(2, "0") + '</span>' +
+          '<span class="t">' + esc(p.title) + '</span>' +
+          '<span class="m">' + (done ? "已听" : esc(p.dur)) + '</span></button></li>';
+      });
+      if (pr[0] === 1) html += '<li class="grp">中场休息</li><li><button type="button" data-jump="7"><span class="n">—</span><span class="t">中场</span><span class="m">倒计时</span></button></li>';
+    });
+    html += '<li class="grp">谢幕</li><li><button type="button" data-jump="15"><span class="n">—</span><span class="t">今晚听完了</span><span class="m">回忆</span></button></li>';
+    dlist.innerHTML = html;
+  }
+  function openDrawer() { buildDrawer(); drawer.classList.add("open"); }
+  function closeDrawer() { drawer.classList.remove("open"); }
+
+  /* ---------- intermission clock ---------- */
+  var clockTimer = null;
+  function clockLeft() {
+    if (S.clock.endsAt) return Math.max(0, Math.round((S.clock.endsAt - Date.now()) / 1000));
+    return S.clock.dur;
+  }
+  function fmt(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function tickClock() {
+    var box = document.getElementById("clock");
+    if (!box) { if (clockTimer) { clearInterval(clockTimer); clockTimer = null; } return; }
+    var left = clockLeft();
+    var running = !!S.clock.endsAt;
+    document.getElementById("clock-time").textContent = fmt(left);
+    var state = document.getElementById("clock-state");
+    var toggle = document.getElementById("clock-toggle");
+    if (running && left === 0) {
+      state.textContent = "该回座了";
+      toggle.textContent = "重新开始";
+      box.classList.add("done");
+      if (!box.dataset.beeped) { box.dataset.beeped = "1"; beep(); }
+    } else if (running) {
+      state.textContent = "倒计时中";
+      toggle.textContent = "暂停";
+      box.classList.remove("done");
+    } else {
+      state.textContent = S.clock.paused ? "已暂停" : "未开始";
+      toggle.textContent = "开始";
+      box.classList.remove("done");
+    }
+  }
+  function ensureClockTimer() {
+    if (!clockTimer) clockTimer = window.setInterval(tickClock, 500);
+  }
+  function shiftClock(delta) {
+    if (S.clock.endsAt) {
+      var left = clockLeft();
+      var next = Math.max(60, Math.min(3600, left + delta));
+      S.clock.endsAt = Date.now() + next * 1000;
+    } else {
+      S.clock.dur = Math.max(60, Math.min(3600, S.clock.dur + delta));
+    }
+    save(); tickClock();
+  }
+  function beep() {
+    try {
+      var C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      var ctx = new C(), o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 660;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.9);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 1);
+    } catch (e) {}
+  }
+
+  /* ---------- finale ---------- */
+  function textVersion() {
+    var lines = [];
+    lines.push("【现场伴听】" + M.ensemble + " " + M.event);
+    lines.push(M.date + " · " + M.city);
+    lines.push("");
+    P.forEach(function (p) { lines.push(String(p.num).padStart(2, "0") + " " + p.title + (S.done[p.num] ? " ✓" : "")); });
+    lines.push("");
+    if (S.fav) lines.push("最爱的一首：" + S.fav);
+    if (S.memo) lines.push("一句话回忆：" + S.memo);
+    S.enc.forEach(function (e) { lines.push("返场：" + e.t + " —— " + e.n); });
+    lines.push("");
+    lines.push("已听 " + doneCount() + " / 13 首");
+    return lines.join("\n");
+  }
+  function wrap(g, text, maxWidth) {
+    var out = [], line = "";
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (g.measureText(test).width > maxWidth && line) { out.push(line); line = text[i]; } else { line = test; }
+    }
+    if (line) out.push(line);
+    return out;
+  }
+  function drawCard() {
+    var W = 1080, H = 1920;
+    var c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    var g = c.getContext("2d");
+    var lg = g.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, "#140f0a"); lg.addColorStop(1, "#090706");
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    var rg = g.createRadialGradient(W * 0.86, H * 0.05, 0, W * 0.86, H * 0.05, W * 0.95);
+    rg.addColorStop(0, "rgba(201,165,106,.22)"); rg.addColorStop(1, "rgba(201,165,106,0)");
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(201,165,106,.42)"; g.lineWidth = 2; g.strokeRect(46, 46, W - 92, H - 92);
+    g.strokeStyle = "rgba(201,165,106,.16)"; g.lineWidth = 1; g.strokeRect(58, 58, W - 116, H - 116);
+
+    var serif = '"Songti SC","Noto Serif SC","Source Han Serif SC","STSong","SimSun",Georgia,serif';
+    var sans = '-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif';
+    var mono = '"SFMono-Regular",Consolas,"Liberation Mono",monospace';
+
+    g.textBaseline = "alphabetic";
+    g.fillStyle = "#c9a56a"; g.font = "600 26px " + mono;
+    g.fillText("现场伴听 · LIVE COMPANION", 110, 170);
+    g.fillStyle = "#fbf5e7"; g.font = "700 62px " + serif;
+    g.fillText(M.ensemble, 110, 262);
+    g.fillStyle = "#e9d3a4"; g.font = "700 46px " + serif;
+    g.fillText(M.event, 110, 334);
+    g.fillStyle = "#9c907d"; g.font = "400 28px " + mono;
+    g.fillText(M.date + " · " + M.city + " · 已听 " + doneCount() + " / 13 首", 110, 396);
+
+    g.strokeStyle = "rgba(201,165,106,.3)"; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(110, 440); g.lineTo(W - 110, 440); g.stroke();
+
+    var y = 520;
+    for (var i = 0; i < P.length; i++) {
+      var p = P[i];
+      var fav = S.fav === p.title;
+      if (fav) {
+        g.fillStyle = "rgba(201,165,106,.16)";
+        g.fillRect(96, y - 44, W - 192, 62);
+        g.fillStyle = "#e9d3a4"; g.fillRect(96, y - 44, 5, 62);
+      }
+      g.fillStyle = "#c9a56a"; g.font = "600 26px " + mono;
+      g.fillText(String(p.num).padStart(2, "0"), 118, y);
+      g.fillStyle = fav ? "#e9d3a4" : "#f2ead9"; g.font = "600 36px " + serif;
+      g.fillText(p.title, 190, y);
+      if (S.done[p.num]) {
+        g.fillStyle = "#c9a56a"; g.font = "400 26px " + mono;
+        g.fillText("✓", W - 150, y);
+      }
+      y += 72;
+    }
+
+    var my = y + 26;
+    g.strokeStyle = "rgba(201,165,106,.3)";
+    g.beginPath(); g.moveTo(110, my - 30); g.lineTo(W - 110, my - 30); g.stroke();
+    g.fillStyle = "#c9a56a"; g.font = "600 26px " + mono;
+    g.fillText("一句话回忆", 110, my + 18);
+    var memo = (S.memo || "").trim() || "（今晚没写下什么，但记得那个瞬间。）";
+    g.fillStyle = "#f2ead9"; g.font = "400 38px " + serif;
+    var lines = wrap(g, memo, W - 220).slice(0, 5);
+    for (var j = 0; j < lines.length; j++) g.fillText(lines[j], 110, my + 78 + j * 56);
+
+    g.fillStyle = "#6f6657"; g.font = "400 24px " + sans;
+    g.fillText("现场伴听 · " + M.date + " · " + M.city, 110, H - 96);
+    return c.toDataURL("image/png");
+  }
+
+  /* ---------- events ---------- */
+  function bind() {
+    var start = document.getElementById("start");
+    if (start) start.addEventListener("click", function () { go(S.pos > 0 ? S.pos : 1); });
+    var restart = document.getElementById("restart");
+    if (restart) restart.addEventListener("click", function () { S.done = {}; save(); go(1); });
+
+    if (S.pos === INTER) {
+      ensureClockTimer();
+      document.getElementById("clock-toggle").addEventListener("click", function () {
+        var box = document.getElementById("clock");
+        if (S.clock.endsAt && clockLeft() > 0) {
+          S.clock.dur = clockLeft(); S.clock.endsAt = 0; S.clock.paused = true;
+        } else {
+          S.clock.endsAt = Date.now() + S.clock.dur * 1000; S.clock.paused = false;
+          if (box) delete box.dataset.beeped;
+        }
+        save(); tickClock();
+      });
+      document.getElementById("clock-minus").addEventListener("click", function () { shiftClock(-60); });
+      document.getElementById("clock-plus").addEventListener("click", function () { shiftClock(60); });
+      document.getElementById("clock-reset").addEventListener("click", function () {
+        S.clock = { dur: 1200, endsAt: 0, paused: false }; save(); tickClock();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-preset]"), function (b) {
+        b.addEventListener("click", function () {
+          S.clock.dur = parseInt(b.getAttribute("data-preset"), 10);
+          S.clock.paused = false;
+          S.clock.endsAt = Date.now() + S.clock.dur * 1000;
+          var box = document.getElementById("clock"); if (box) delete box.dataset.beeped;
+          save(); tickClock();
+        });
+      });
+    } else if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+
+    if (S.pos === FINALE) {
+      var fav = document.getElementById("fav");
+      fav.addEventListener("change", function () { S.fav = fav.value; save(); });
+      var memo = document.getElementById("memo");
+      memo.addEventListener("input", function () { S.memo = memo.value; save(); });
+      var encAdd = document.getElementById("enc-add");
+      encAdd.addEventListener("click", function () {
+        var t = document.getElementById("enc-title").value.trim();
+        var n = document.getElementById("enc-note").value.trim();
+        if (!t) { document.getElementById("enc-title").focus(); return; }
+        S.enc.push({ t: t, n: n });
+        save();
+        paint();
+      });
+      document.getElementById("enc-list").addEventListener("click", function (ev) {
+        var b = ev.target.closest ? ev.target.closest("[data-enc-del]") : null;
+        if (!b) return;
+        S.enc.splice(parseInt(b.getAttribute("data-enc-del"), 10), 1);
+        save(); paint();
+      });
+      document.getElementById("gen-card").addEventListener("click", function () {
+        var url = drawCard();
+        var out = document.getElementById("out");
+        out.innerHTML = '<img alt="今晚的回忆长图" src="' + url + '">' +
+          '<div class="row"><a href="' + url + '" download="concert-' + M.date.replace(/\./g, "-") + '.png">下载长图</a></div>' +
+          '<p class="tip">手机长按图片即可保存。</p>';
+      });
+      document.getElementById("gen-text").addEventListener("click", function () {
+        var txt = textVersion();
+        var out = document.getElementById("out");
+        out.innerHTML = "<pre>" + esc(txt) + "</pre><p class=\"tip\">" +
+          (navigator.clipboard ? "已复制到剪贴板。" : "长按上方文字全选复制。") + "</p>";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+      });
+    }
+  }
+
+  btnNext.addEventListener("click", function () { go(S.pos === LAST ? COVER : S.pos + 1); });
+  btnPrev.addEventListener("click", function () { go(S.pos - 1); });
+  btnDark.addEventListener("click", function () { S.dark = !S.dark; save(); chrome(); });
+  btnDeep.addEventListener("click", function () { S.deep = !S.deep; save(); paint(); });
+  btnMenu.addEventListener("click", openDrawer);
+  document.getElementById("drawer-close").addEventListener("click", closeDrawer);
+  drawer.addEventListener("click", function (ev) { if (ev.target === drawer) closeDrawer(); });
+  dlist.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-jump]") : null;
+    if (!b) return;
+    closeDrawer();
+    go(parseInt(b.getAttribute("data-jump"), 10), true);
+  });
+  document.getElementById("drawer-reset").addEventListener("click", function () {
+    S.done = {}; S.pos = 0; S.fav = ""; S.memo = ""; S.enc = [];
+    S.clock = { dur: 1200, endsAt: 0, paused: false };
+    save(); closeDrawer(); paint();
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    if (drawer.classList.contains("open")) { if (ev.key === "Escape") closeDrawer(); return; }
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+    if (ev.key === "ArrowRight") go(S.pos === LAST ? COVER : S.pos + 1);
+    if (ev.key === "ArrowLeft") go(S.pos - 1);
+  });
+
+  var tx = 0, ty = 0, tracking = false;
+  stage.addEventListener("touchstart", function (ev) {
+    if (ev.touches.length !== 1) { tracking = false; return; }
+    tx = ev.touches[0].clientX; ty = ev.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  stage.addEventListener("touchend", function (ev) {
+    if (!tracking) return;
+    tracking = false;
+    var t = ev.changedTouches[0];
+    var dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) {
+      if (dx < 0) go(S.pos === LAST ? COVER : S.pos + 1); else go(S.pos - 1);
+    }
+  }, { passive: true });
+
+  var wakeLock = null;
+  function keepAwake() {
+    if (!navigator.wakeLock || !navigator.wakeLock.request) return;
+    navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") keepAwake();
+  });
+
+  paint();
+  if (S.pos === INTER) ensureClockTimer();
+  keepAwake();
+})();
+</script>
+</body>
+</html>
