@@ -63,7 +63,7 @@ html.dark .velvet{opacity:.5}
 }
 .wash{
   --a:rgba(233,211,164,.24); --b:rgba(122,74,34,.26); --c:rgba(120,28,34,.30); --d:rgba(201,165,106,.12);
-  position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;
+  position:absolute;inset:0;opacity:0;transition:opacity 1.3s ease;overflow:hidden;
   background:
     radial-gradient(110% 58% at 50% -8%, var(--a), transparent 66%),
     radial-gradient(70% 50% at 4% 10%, var(--b), transparent 70%),
@@ -71,6 +71,7 @@ html.dark .velvet{opacity:.5}
     radial-gradient(95% 44% at 40% 114%, var(--d), transparent 74%);
 }
 .wash.on{opacity:1}
+.pat{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .wash::before{
   content:"";position:absolute;inset:-8%;
   background-repeat:no-repeat;
@@ -451,24 +452,24 @@ select option{background:#14100c;color:#f2ead9}
     return M.credits.map(function (c) { return "<b>" + esc(c[0]) + "</b>" + esc(c[1]); }).join(sep || " · ");
   }
 
-  /* ---------- scene light: each screen gets its own colour wash (no line art) ---------- */
+  /* ---------- scene light: colour wash + soft FILLED patterns (no strokes, no line art) ---------- */
   var SCENE = {
-    proscenium: ["rgba(233,211,164,.20)", "rgba(122,74,34,.22)", "rgba(120,28,34,.30)", "rgba(201,165,106,.10)"],
-    curtain:    ["rgba(240,200,120,.20)", "rgba(178,52,38,.26)", "rgba(122,74,34,.22)", "rgba(201,165,106,.10)"],
-    balustrade: ["rgba(233,211,164,.18)", "rgba(104,62,110,.24)", "rgba(122,74,34,.18)", "rgba(201,165,106,.08)"],
-    lattice:    ["rgba(240,190,170,.16)", "rgba(160,74,86,.24)", "rgba(110,50,60,.22)", "rgba(201,165,106,.08)"],
-    strings:    ["rgba(210,220,235,.15)", "rgba(64,88,120,.26)", "rgba(40,56,84,.28)", "rgba(150,170,200,.08)"],
-    forest:     ["rgba(180,220,180,.13)", "rgba(36,92,78,.28)", "rgba(24,60,54,.28)", "rgba(160,140,80,.08)"],
-    hall:       ["rgba(245,200,120,.19)", "rgba(170,96,36,.26)", "rgba(110,50,30,.24)", "rgba(220,150,70,.08)"],
-    ballroom:   ["rgba(233,211,164,.17)", "rgba(40,62,110,.28)", "rgba(26,36,70,.30)", "rgba(201,165,106,.08)"],
-    lake:       ["rgba(200,225,240,.17)", "rgba(50,84,120,.28)", "rgba(30,48,74,.30)", "rgba(160,190,220,.08)"],
-    fan:        ["rgba(240,180,120,.15)", "rgba(150,36,36,.30)", "rgba(120,60,24,.24)", "rgba(220,150,70,.08)"],
-    lace:       ["rgba(230,150,120,.13)", "rgba(140,28,40,.32)", "rgba(90,24,30,.28)", "rgba(190,100,70,.08)"],
-    tambourine: ["rgba(245,190,110,.17)", "rgba(170,80,30,.28)", "rgba(110,40,30,.26)", "rgba(230,150,70,.08)"],
-    laurel:     ["rgba(220,230,170,.16)", "rgba(90,120,56,.24)", "rgba(50,80,60,.24)", "rgba(201,180,106,.08)"],
-    jasmine:    ["rgba(240,235,215,.17)", "rgba(96,120,96,.22)", "rgba(60,84,70,.24)", "rgba(210,200,160,.08)"],
-    interval:   ["rgba(233,190,120,.21)", "rgba(122,74,34,.26)", "rgba(80,40,20,.26)", "rgba(201,165,106,.08)"],
-    stars:      ["rgba(233,211,164,.19)", "rgba(30,48,96,.32)", "rgba(60,40,90,.26)", "rgba(201,165,106,.08)"]
+    proscenium: ["rgba(233,211,164,.24)", "rgba(122,74,34,.26)", "rgba(120,28,34,.30)", "rgba(201,165,106,.12)"],
+    curtain:    ["rgba(240,200,120,.22)", "rgba(178,52,38,.28)", "rgba(122,74,34,.24)", "rgba(201,165,106,.12)"],
+    balustrade: ["rgba(233,211,164,.20)", "rgba(104,62,110,.28)", "rgba(122,74,34,.20)", "rgba(201,165,106,.10)"],
+    lattice:    ["rgba(240,190,170,.18)", "rgba(160,74,86,.26)", "rgba(110,50,60,.24)", "rgba(201,165,106,.10)"],
+    strings:    ["rgba(210,220,235,.17)", "rgba(64,88,120,.28)", "rgba(40,56,84,.30)", "rgba(150,170,200,.10)"],
+    forest:     ["rgba(180,220,180,.15)", "rgba(36,92,78,.30)", "rgba(24,60,54,.30)", "rgba(160,140,80,.10)"],
+    hall:       ["rgba(245,200,120,.21)", "rgba(170,96,36,.28)", "rgba(110,50,30,.26)", "rgba(220,150,70,.10)"],
+    ballroom:   ["rgba(233,211,164,.19)", "rgba(40,62,110,.30)", "rgba(26,36,70,.32)", "rgba(201,165,106,.10)"],
+    lake:       ["rgba(200,225,240,.19)", "rgba(50,84,120,.30)", "rgba(30,48,74,.32)", "rgba(160,190,220,.10)"],
+    fan:        ["rgba(240,180,120,.17)", "rgba(150,36,36,.32)", "rgba(120,60,24,.26)", "rgba(220,150,70,.10)"],
+    lace:       ["rgba(230,150,120,.15)", "rgba(140,28,40,.34)", "rgba(90,24,30,.30)", "rgba(190,100,70,.10)"],
+    tambourine: ["rgba(245,190,110,.19)", "rgba(170,80,30,.30)", "rgba(110,40,30,.28)", "rgba(230,150,70,.10)"],
+    laurel:     ["rgba(220,230,170,.18)", "rgba(90,120,56,.26)", "rgba(50,80,60,.26)", "rgba(201,180,106,.10)"],
+    jasmine:    ["rgba(240,235,215,.19)", "rgba(96,120,96,.24)", "rgba(60,84,70,.26)", "rgba(210,200,160,.10)"],
+    interval:   ["rgba(233,190,120,.23)", "rgba(122,74,34,.28)", "rgba(80,40,20,.28)", "rgba(201,165,106,.10)"],
+    stars:      ["rgba(233,211,164,.21)", "rgba(30,48,96,.34)", "rgba(60,40,90,.28)", "rgba(201,165,106,.10)"]
   };
   var SCENE_OF = { 1: "curtain", 2: "balustrade", 3: "lattice", 4: "strings", 5: "forest", 6: "hall", 7: "ballroom", 8: "lake", 9: "fan", 10: "lace", 11: "tambourine", 12: "laurel", 13: "jasmine" };
   function sceneKey() {
@@ -478,6 +479,261 @@ select option{background:#14100c;color:#f2ead9}
     var p = pieceAt(S.pos);
     return p ? SCENE_OF[p.num] : "proscenium";
   }
+
+  /* filled-shape helpers: everything below uses fill only, never stroke */
+  function rnd(seed) { var x = Math.sin(seed * 12.9898 + 0.7) * 43758.5453; return x - Math.floor(x); }
+  function fcirc(cx, cy, r, c, o) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + c + '" fill-opacity="' + o + '"/>'; }
+  function fell(cx, cy, rx, ry, rot, c, o) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"' + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + ' fill="' + c + '" fill-opacity="' + o + '"/>'; }
+  function fpath(d, c, o, extra) { return '<path d="' + d + '" fill="' + c + '" fill-opacity="' + o + '"' + (extra || '') + '/>'; }
+  function fpoly(pts, c, o) { return '<polygon points="' + pts + '" fill="' + c + '" fill-opacity="' + o + '"/>'; }
+  function fstar(cx, cy, R, r, n, rot, c, o) {
+    var pts = [], i, a, rr;
+    cx = Number(cx); cy = Number(cy); R = Number(R); r = Number(r);
+    for (i = 0; i < n * 2; i++) {
+      a = (rot || 0) + i * Math.PI / n;
+      rr = i % 2 ? r : R;
+      pts.push((cx + Math.cos(a) * rr).toFixed(1) + "," + (cy + Math.sin(a) * rr).toFixed(1));
+    }
+    return fpoly(pts.join(" "), c, o);
+  }
+  function fflower(cx, cy, n, len, wid, rot, c, oc, cc, occ) {
+    var s = "", i, a, rad, px, py;
+    for (i = 0; i < n; i++) {
+      a = (rot || 0) + i * 360 / n;
+      rad = a * Math.PI / 180;
+      px = cx + Math.cos(rad) * len * 0.55; py = cy + Math.sin(rad) * len * 0.55;
+      s += '<ellipse cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" rx="' + (len * 0.5).toFixed(1) + '" ry="' + wid + '" transform="rotate(' + a.toFixed(1) + ' ' + px.toFixed(1) + ' ' + py.toFixed(1) + ')" fill="' + c + '" fill-opacity="' + oc + '"/>';
+    }
+    s += fcirc(cx, cy, (len * 0.22).toFixed(1), cc, occ);
+    return s;
+  }
+  function fring(cx, cy, r, t, c, o) {
+    var ri = r - t;
+    return '<path fill-rule="evenodd" d="M' + (cx - r) + ' ' + cy + ' a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0 a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0 Z M' + (cx - ri) + ' ' + cy + ' a' + ri + ' ' + ri + ' 0 1 0 ' + (2 * ri) + ' 0 a' + ri + ' ' + ri + ' 0 1 0 ' + (-2 * ri) + ' 0 Z" fill="' + c + '" fill-opacity="' + o + '"/>';
+  }
+  function fbeam(cx, cy, a0, a1, len, c, o) {
+    var x1 = cx + Math.cos(a0) * len, y1 = cy + Math.sin(a0) * len;
+    var x2 = cx + Math.cos(a1) * len, y2 = cy + Math.sin(a1) * len;
+    return fpath('M' + cx + ' ' + cy + ' L' + x1.toFixed(1) + ' ' + y1.toFixed(1) + ' L' + x2.toFixed(1) + ' ' + y2.toFixed(1) + ' Z', c, o);
+  }
+  function psvg(uid, soft, crisp, blur) {
+    return '<svg class="pat" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<defs><filter id="pb' + uid + '" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="' + (blur || 6) + '"/></filter></defs>' +
+      '<g filter="url(#pb' + uid + ')">' + soft + '</g>' + (crisp ? '<g>' + crisp + '</g>' : '') + '</svg>';
+  }
+
+  /* one filled, soft-focus motif per scene */
+  var PAT = {
+    /* 开场：追光 + 红丝绒幕布 + 光尘 */
+    proscenium: function (uid) {
+      var s = "", i;
+      s += fbeam(200, -40, Math.PI * 0.34, Math.PI * 0.66, 920, "#e9d3a4", ".17");
+      s += fbeam(130, -40, Math.PI * 0.30, Math.PI * 0.43, 820, "#c9a56a", ".11");
+      s += fbeam(270, -40, Math.PI * 0.57, Math.PI * 0.70, 820, "#c9a56a", ".11");
+      s += fpath("M0 0 H178 Q128 130 66 196 Q18 250 0 340 Z", "#5a1218", ".78");
+      s += fpath("M400 0 H222 Q272 130 334 196 Q382 250 400 340 Z", "#5a1218", ".78");
+      for (i = 0; i < 8; i++) s += fpath("M" + (i * 50) + " 0 H" + (i * 50 + 50) + " Q" + (i * 50 + 25) + " 58 " + (i * 50) + " 0 Z", "#7a1a22", ".55");
+      for (i = 0; i < 20; i++) s += fcirc((40 + rnd(i + 1) * 320).toFixed(0), (110 + rnd(i + 51) * 580).toFixed(0), (1.4 + rnd(i + 91) * 2.4).toFixed(1), "#f0dcae", ".40");
+      return psvg(uid, s, "", 6);
+    },
+    /* 春节序曲：三盏红灯笼 + 金色碎光 */
+    curtain: function (uid) {
+      var s = "", i, L = [[80, 128, 34], [204, 82, 46], [324, 144, 30]];
+      L.forEach(function (l) {
+        var x = l[0], y = l[1], r = l[2];
+        s += fcirc(x, y, r * 2.2, "#ffcf7a", ".17");
+        s += fell(x, y, r, r * 0.9, 0, "#c8402f", ".82");
+        s += fell(x, y - r * 0.88, r * 0.55, r * 0.17, 0, "#e9c26a", ".88");
+        s += fell(x, y + r * 0.88, r * 0.55, r * 0.17, 0, "#e9c26a", ".88");
+        s += fcirc(x, y, r * 0.42, "#ffd98a", ".32");
+        s += fpath("M" + (x - 3) + " " + (y + r * 0.95) + " h6 v" + (r * 0.95) + " h-6 Z", "#d9a441", ".82");
+      });
+      for (i = 0; i < 26; i++) s += fstar((20 + rnd(i + 3) * 360).toFixed(0), (230 + rnd(i + 37) * 520).toFixed(0), (2 + rnd(i + 71) * 3.2).toFixed(1), 1, 4, rnd(i) * 1.5, "#f3cf7d", ".55");
+      return psvg(uid, s, "", 2.2);
+    },
+    /* 狄托的仁慈：月桂环 + 两侧立柱 */
+    balustrade: function (uid) {
+      var s = "", i, cx = 200, cy = 190, R = 128;
+      s += fcirc(cx, cy, R * 1.4, "#6b4a86", ".22");
+      for (i = 0; i < 22; i++) {
+        var a = i * 2 * Math.PI / 22;
+        s += fell((cx + Math.cos(a) * R).toFixed(1), (cy + Math.sin(a) * R).toFixed(1), 26, 9, (a * 180 / Math.PI + 55).toFixed(0), "#d9b877", ".60");
+      }
+      [[36, 640], [364, 640]].forEach(function (c) {
+        s += fpath("M" + (c[0] - 22) + " " + (c[1] + 160) + " V" + (c[1] + 16) + " H" + (c[0] - 34) + " V" + c[1] + " H" + (c[0] + 34) + " V" + (c[1] + 16) + " H" + (c[0] + 22) + " V" + (c[1] + 160) + " Z", "#b79a6a", ".22");
+      });
+      return psvg(uid, s, "", 5);
+    },
+    /* 你们可知道什么是爱情：玫瑰与心 */
+    lattice: function (uid) {
+      var s = "";
+      s += fcirc(300, 150, 150, "#c2546a", ".22");
+      s += fflower(300, 150, 8, 118, 26, 0, "#e88fa0", ".58", "#f6d2a8", ".80");
+      s += fflower(300, 150, 6, 62, 17, 20, "#f2a9b6", ".55", "#f6d2a8", ".85");
+      s += fpath("M74 640 C74 604 30 588 30 548 C30 516 60 500 74 524 C88 500 118 516 118 548 C118 588 74 604 74 640 Z", "#e0708a", ".34");
+      s += fflower(330, 700, 5, 52, 16, 10, "#f0a0b0", ".42", "#f6d2a8", ".65");
+      return psvg(uid, s, "", 4);
+    },
+    /* 引子与回旋随想曲：三条丝带 + 泛音光点 */
+    strings: function (uid) {
+      var s = "";
+      s += fpath("M-20 160 C120 60 200 260 320 170 C380 125 410 140 430 110 L430 168 C400 196 370 182 330 216 C210 306 130 110 -20 216 Z", "#9fb6d6", ".26");
+      s += fpath("M-20 470 C100 380 220 560 420 430 L420 476 C220 606 100 426 -20 520 Z", "#d9c39a", ".24");
+      s += fpath("M-20 700 C130 620 240 760 420 660 L420 700 C240 800 130 660 -20 742 Z", "#8fa6c8", ".24");
+      [[92, 118, 10], [176, 176, 6], [258, 148, 7], [330, 236, 5], [150, 600, 7], [286, 520, 9]].forEach(function (p) {
+        s += fcirc(p[0], p[1], p[2] * 2.6, "#dbe6f5", ".14");
+        s += fcirc(p[0], p[1], p[2] * 0.6, "#f2f6ff", ".55");
+      });
+      return psvg(uid, s, "", 7);
+    },
+    /* 维利亚之歌：月、远山、冷杉 */
+    forest: function (uid) {
+      var s = "", i;
+      s += fcirc(292, 130, 96, "#f2e2b0", ".18");
+      s += fcirc(292, 130, 46, "#f6e8bf", ".68");
+      s += fpath("M0 800 V640 Q90 560 190 620 Q300 690 400 600 V800 Z", "#1f4a3e", ".62");
+      s += fpath("M0 800 V720 Q120 650 230 710 Q330 760 400 700 V800 Z", "#143228", ".74");
+      for (i = 0; i < 7; i++) {
+        var x = 20 + i * 58, t = 600 - (i % 3) * 30, h = 120 + (i % 2) * 30;
+        s += fpath("M" + x + " " + (t - h) + " L" + (x + 34) + " " + (t + 60) + " H" + (x - 34) + " Z", "#1c4438", ".74");
+        s += fpath("M" + x + " " + (t - h + 44) + " L" + (x + 42) + " " + (t + 80) + " H" + (x - 42) + " Z", "#163a30", ".80");
+      }
+      for (i = 0; i < 12; i++) s += fcirc((30 + rnd(i + 5) * 340).toFixed(0), (240 + rnd(i + 29) * 320).toFixed(0), (1.2 + rnd(i + 61) * 1.8).toFixed(1), "#e9e2b8", ".55");
+      return psvg(uid, s, "", 3);
+    },
+    /* 地狱中的奥菲欧：脚灯扇开的光束 + 彩纸屑 */
+    hall: function (uid) {
+      var s = "", i;
+      for (i = 0; i < 6; i++) {
+        var a0 = Math.PI * (1.18 + i * 0.128), a1 = a0 + 0.085;
+        s += fbeam(200, 830, a0, a1, 720, i % 2 ? "#f0b860" : "#e98a4a", ".17");
+      }
+      for (i = 0; i < 34; i++) {
+        s += fell((16 + rnd(i + 7) * 368).toFixed(0), (90 + rnd(i + 43) * 560).toFixed(0), (3 + rnd(i) * 4).toFixed(1), (1.6 + rnd(i + 9) * 2).toFixed(1), (rnd(i + 13) * 180).toFixed(0), i % 3 ? "#f3c46e" : "#e86a4a", ".58");
+      }
+      return psvg(uid, s, "", 2.4);
+    },
+    /* 蝙蝠：水晶吊灯的光点 + 菱形彩屑 */
+    ballroom: function (uid) {
+      var s = "", i;
+      [[58, 40, 12], [100, 96, 22], [138, 120, 24], [172, 70, 14], [196, 24, 6]].forEach(function (r) {
+        for (i = -r[2]; i <= r[2]; i++) {
+          var x = 200 + i * (r[1] / r[2]), y = r[0] + Math.abs(i) * 2.2 + rnd(i * 7 + r[0]) * 5;
+          s += fcirc(x.toFixed(0), y.toFixed(0), (5 + rnd(i + r[0]) * 6).toFixed(1), i % 2 ? "#f3d896" : "#bcd0f0", ".46");
+        }
+      });
+      s += fcirc(200, 36, 74, "#f3d896", ".32");
+      for (i = 0; i < 26; i++) s += fstar((16 + rnd(i + 3) * 368).toFixed(0), (240 + rnd(i + 31) * 510).toFixed(0), (4 + rnd(i + 61) * 6).toFixed(1), 1.4, 4, 0, i % 2 ? "#e9d3a4" : "#a9c0ea", ".55");
+      return psvg(uid, s, "", 1.6);
+    },
+    /* 天鹅湖：月轮、涟漪、飘羽 */
+    lake: function (uid) {
+      var s = "", i;
+      s += fcirc(200, 150, 120, "#cfe4f5", ".17");
+      s += fcirc(200, 150, 46, "#eef6ff", ".74");
+      for (i = 1; i <= 8; i++) s += fell(200, 470 + i * 30, 46 + i * 36, 7 + i * 3.4, 0, i % 2 ? "#9fc3e6" : "#d7e8f7", (0.40 - i * 0.03).toFixed(2));
+      [[86, 300, 26, 8, -28], [318, 360, 22, 7, 22], [120, 640, 24, 8, 16], [300, 690, 30, 9, -18], [250, 250, 18, 6, 40]].forEach(function (f) {
+        s += fell(f[0], f[1], f[2], f[3], f[4], "#f0f6fc", ".46");
+      });
+      return psvg(uid, s, "", 4);
+    },
+    /* 卡门组曲：折扇 + 玫瑰 */
+    fan: function (uid) {
+      var s = "", i, cx = 320, cy = 790, R = 330, a0 = Math.PI * 1.02, a1 = Math.PI * 1.48;
+      for (i = 0; i < 9; i++) {
+        var b0 = a0 + (a1 - a0) * i / 9, b1 = a0 + (a1 - a0) * (i + 1) / 9;
+        s += fpath("M" + cx + " " + cy + " L" + (cx + Math.cos(b0) * R).toFixed(1) + " " + (cy + Math.sin(b0) * R).toFixed(1) + " L" + (cx + Math.cos(b1) * R).toFixed(1) + " " + (cy + Math.sin(b1) * R).toFixed(1) + " Z", i % 2 ? "#b83232" : "#e9b45c", ".36");
+      }
+      s += fcirc(cx, cy, 46, "#f0c060", ".55");
+      s += fflower(86, 190, 7, 84, 20, 0, "#d94a4a", ".55", "#f3c46e", ".75");
+      return psvg(uid, s, "", 3);
+    },
+    /* 哈巴涅拉：波点 + 玫瑰 */
+    lace: function (uid) {
+      var s = "", i, j, x, y, d, r, op;
+      for (j = 0; j < 10; j++) for (i = 0; i < 6; i++) {
+        x = i * 80 + (j % 2 ? 40 : 0) - 10; y = 40 + j * 84;
+        d = Math.abs(x - 200) / 200 + Math.abs(y - 400) / 420;
+        op = Math.max(.06, .42 - d * .24).toFixed(2);
+        r = 9 + rnd(i * 13 + j * 7) * 10;
+        s += fcirc(x, y, r.toFixed(1), j % 3 ? "#d0404a" : "#f0a0a0", op);
+      }
+      s += fflower(320, 170, 8, 96, 22, 0, "#e06070", ".58", "#f6d2a8", ".80");
+      s += fflower(70, 660, 6, 62, 17, 12, "#f0a0a0", ".45", "#f6d2a8", ".70");
+      return psvg(uid, s, "", 2);
+    },
+    /* 吉普赛之歌：铃鼓 + 火焰光团 */
+    tambourine: function (uid) {
+      var s = "", i;
+      s += fcirc(96, 180, 132, "#e8802a", ".22");
+      s += fring(96, 180, 88, 18, "#e9a24a", ".68");
+      for (i = 0; i < 12; i++) {
+        var a = i * Math.PI / 6, jx = (96 + Math.cos(a) * 88).toFixed(1), jy = (180 + Math.sin(a) * 88).toFixed(1);
+        s += fcirc(jx, jy, 9, "#f6d488", ".85");
+        s += fcirc(jx, jy, 3.5, "#8a4a1a", ".75");
+      }
+      [[310, 620, 70, 110], [260, 690, 54, 84], [350, 720, 60, 90], [60, 560, 40, 64]].forEach(function (f) {
+        s += fell(f[0], f[1], f[2], f[3], 0, "#f08a2a", ".26");
+        s += fell(f[0], f[1] + 10, f[2] * 0.5, f[3] * 0.6, 0, "#ffd27a", ".32");
+      });
+      return psvg(uid, s, "", 3);
+    },
+    /* 春之声：飘叶与白花 */
+    laurel: function (uid) {
+      var s = "", i, x, y, d, op;
+      for (i = 0; i < 26; i++) {
+        x = 20 + rnd(i + 11) * 360; y = 60 + rnd(i + 47) * 700;
+        d = Math.abs(x - 200) / 200 + Math.abs(y - 400) / 420;
+        op = Math.max(.08, .52 - d * .28).toFixed(2);
+        s += fell(x.toFixed(0), y.toFixed(0), (12 + rnd(i + 5) * 12).toFixed(1), (4.5 + rnd(i + 9) * 4).toFixed(1), (rnd(i + 83) * 180).toFixed(0), i % 3 ? "#b9d48a" : "#f0d98a", op);
+      }
+      [[320, 130, 70], [70, 610, 84], [250, 720, 56]].forEach(function (f, k) {
+        s += fflower(f[0], f[1], 5, f[2], (f[2] * 0.24).toFixed(1), k * 20, "#f6f0d0", ".58", "#f0c860", ".85");
+      });
+      return psvg(uid, s, "", 3);
+    },
+    /* 茉莉花：大朵白花 + 落瓣 */
+    jasmine: function (uid) {
+      var s = "";
+      s += fcirc(300, 150, 150, "#e6f0d8", ".18");
+      s += fflower(300, 150, 7, 120, 24, 0, "#f7f4e6", ".66", "#e9d38a", ".88");
+      s += fflower(300, 150, 5, 56, 16, 15, "#ffffff", ".58", "#e9d38a", ".88");
+      s += fcirc(72, 650, 130, "#dcebd0", ".16");
+      s += fflower(72, 650, 7, 110, 24, 10, "#f7f4e6", ".56", "#e9d38a", ".84");
+      s += fflower(236, 742, 6, 70, 17, 0, "#f7f4e6", ".48", "#e9d38a", ".78");
+      [[110, 300, 20, 9, 30], [360, 380, 18, 8, -20], [170, 520, 16, 7, 60], [320, 560, 22, 9, -35], [40, 420, 14, 6, 10]].forEach(function (p) {
+        s += fell(p[0], p[1], p[2], p[3], p[4], "#fbf8ec", ".42");
+      });
+      return psvg(uid, s, "", 3);
+    },
+    /* 中场：香槟气泡 + 暖光 */
+    interval: function (uid) {
+      var s = "", i, x, y, r;
+      s += fell(200, 730, 260, 130, 0, "#e8a850", ".18");
+      for (i = 0; i < 46; i++) {
+        x = 14 + rnd(i + 3) * 372; y = 70 + rnd(i + 37) * 690; r = 2 + rnd(i + 71) * 7;
+        s += fcirc(x.toFixed(0), y.toFixed(0), r.toFixed(1), "#f6d79a", ".24");
+        s += fcirc((x - r * 0.3).toFixed(0), (y - r * 0.3).toFixed(0), (r * 0.22).toFixed(1), "#fff0cf", ".62");
+      }
+      s += fell(120, 640, 56, 64, 0, "#e9c37a", ".16");
+      s += fell(280, 640, 56, 64, 0, "#e9c37a", ".16");
+      return psvg(uid, s, "", 1.2);
+    },
+    /* 谢幕：月牙 + 星芒 */
+    stars: function (uid) {
+      var s = "", i, x, y, R;
+      s += fcirc(110, 140, 150, "#7a6ad0", ".18");
+      s += fcirc(300, 640, 190, "#e9c880", ".12");
+      s += fcirc(300, 130, 44, "#f6e6b8", ".88");
+      s += fcirc(318, 116, 40, "#0d1018", ".95");
+      for (i = 0; i < 34; i++) {
+        x = 12 + rnd(i + 3) * 376; y = 50 + rnd(i + 29) * 700; R = 2 + rnd(i + 61) * 5;
+        s += fstar(x.toFixed(0), y.toFixed(0), R.toFixed(1), (R * 0.24).toFixed(1), 4, 0, "#f6e6b8", ".74");
+      }
+      for (i = 0; i < 22; i++) s += fcirc((12 + rnd(i + 7) * 376).toFixed(0), (40 + rnd(i + 53) * 720).toFixed(0), (0.9 + rnd(i + 97) * 1.4).toFixed(1), "#fff4d6", ".58");
+      return psvg(uid, s, "", 0.8);
+    }
+  };
 
   var CREST = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
     '<circle cx="32" cy="32" r="30"/><circle cx="32" cy="32" r="25"/>' +
@@ -662,6 +918,7 @@ select option{background:#14100c;color:#f2ead9}
     nxt.style.setProperty("--b", c[1]);
     nxt.style.setProperty("--c", c[2]);
     nxt.style.setProperty("--d", c[3]);
+    nxt.innerHTML = (PAT[key] || PAT.proscenium)(washOn ? 1 : 0);
     nxt.classList.add("on");
     cur.classList.remove("on");
     washOn = !washOn;
